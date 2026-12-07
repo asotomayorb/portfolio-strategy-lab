@@ -271,3 +271,10 @@ The BTCUSD REST probe now explicitly requests the documented `5min` Crypto Price
 
 ## Tiingo coverage timestamp gate — 2026-11-13
 The coverage probe now requires a positive reference price **and** a parseable timezone-aware ISO timestamp for each instrument. Earlier diagnostics recorded timestamps but did not include them in the pass/fail boolean. Unit tests now cover missing/malformed timestamps for equities and BTCUSD. The 5-minute BTCUSD request remains an authenticated diagnostic; no provider approval is implied until Actions confirms all 13 instruments.
+
+## External passive-global strategy proposal review — 2026-12-07
+
+The Gemini proposal has been reviewed and recorded in `docs/STRATEGY_PROPOSAL_REVIEW_2026-12-07.txt`. Its broad passive-global direction is retained as a credible candidate, but no live portfolio migration or liquidation is authorized. The tax-loss-harvesting and dividend-withholding claims require instrument-level Chilean tax review; the US-Chile treaty generally provides a 15% US dividend withholding rate for eligible residents with valid documentation, rather than an assumed blanket 30%. VWRA is an Ireland-domiciled accumulating FTSE All-World fund covering developed/emerging large and mid caps (not the full small-cap market); IB01 is short US Treasury 0-1 year exposure and is not identical to SGOV. WSML is global developed small-cap, not a small-cap-value ETF. The user-provided holdings snapshot also differs from the repository's frozen `portfolio_allocation.csv`.
+
+Recommendation: retain completed Phase 1/1B and corrected Phase 2 results unchanged. A separately versioned Phase 1C passive-global benchmark extension (100/0, 90/10, 85/15 and 80/20 global equity / short Treasury scenarios) is proposed for pre-registration, not yet approved or executed. Reconcile actual IBKR positions/tax lots and obtain Chilean tax review before any liquidation or UCITS migration. No Phase 3 or live-order gate is changed.
+
