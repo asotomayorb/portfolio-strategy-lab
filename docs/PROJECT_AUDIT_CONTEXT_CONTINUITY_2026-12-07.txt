@@ -1,0 +1,86 @@
+PROJECT AUDIT — CONTEXT CONTINUITY / IMPLEMENTATION INTEGRITY
+Date: 2026-12-07
+Status: [PENDIENTE: corrective S3 revalidation required]
+Scope: static audit of current default-branch README, research map, Phase 1/1B/2 protocols, Phase 2A/2C/2D/2E/2F/2G/2H implementation branches, final syntheses, Phase 2 results log/checklist, allocation file and the 2026-12-07 Gemini proposal review.
+This is not a complete independent reproduction of every historical GitHub Actions run or market-data download.
+
+EXECUTIVE RESULT
+A material implementation inconsistency was found in the corrected Phase 2 S3 strategy. The repository's main Phase 2A engine does not implement the frozen S3 split when ATR8 is active. Phase 2D and Phase 2E inherit that engine, so their S3 results are not valid evidence for the intended S3 candidate. The Phase 2E statistical comparison between S1 and S3 is therefore especially compromised: in the reviewed main engine, S3 follows the same opportunity-budget branch as S1 rather than a distinct 25% Dip / 25% ATR8 split.
+This is a confirmed code/protocol mismatch, not merely a stale status label or an inference from similar results. It requires a controlled revalidation before treating the corrected Phase 2 gate as fully complete.
+
+CONFIRMED FINDINGS
+
+F-01 — CRITICAL: S3 implementation mismatch in the main Phase 2A engine
+Frozen definition in docs/PHASE2_PROTOCOL.txt:
+- S3 = 50% DCA + 25% Dip + 25% ATR8 when ATR8 is active.
+- When no ATR8 is active, S3 falls back to exact S1 behavior.
+Observed in scripts/run_phase2a.py:
+- The trigger scan records active8 and builds needs.
+- The S3 conditional inside the trigger loop is a no-op.
+- The S3 allocation branch unconditionally distributes 50% of the opportunity budget across needs; unlike the intended S3 logic, it does not split the active-ATR8 case into 25% Dip plus 25% ATR8.
+- This makes the reviewed Phase 2A S3 path behave like S1 in its opportunity sleeve, including on days with active ATR8.
+Consequences:
+- Phase 2A S3 results do not represent the frozen S3 definition.
+- scripts/run_phase2d.py explicitly loads scripts/run_phase2a.py and changes only the cash-floor expression; its S3 results inherit the same defect.
+- scripts/run_phase2e.py dynamically loads scripts/run_phase2a.py for its robustness/cost runs; its S3 results inherit the same defect.
+- The reported S1/S3 near-identity and the S3-vs-S1 bootstrap probability near 50% cannot be used as evidence that two correctly implemented, distinct strategies are empirically indistinguishable. The implementation made them effectively identical in these runs.
+Severity: CRITICAL. Phase 2A, 2D and 2E S3 evidence must be marked superseded/invalid for S3 until corrected and rerun.
+
+F-02 — IMPORTANT: implementation differs across Phase 2 scripts
+The inspected S3 allocation branches in scripts/run_phase2c.py, scripts/run_phase2f_rebalance.py, scripts/run_phase2g_first_year_only.py and scripts/run_phase2h_lump_sum.py do contain an explicit active8 split (25% Dip + 25% ATR8) and an S1 fallback when no ATR8 is active.
+Therefore the S3 logic was not uniformly defective across every extension. The defect is localized to the main Phase 2A engine and scripts that reuse it (at minimum Phase 2D and Phase 2E). This divergence is itself a maintenance/continuity risk: strategy behavior is duplicated across scripts rather than implemented once and shared.
+Phase 2C, 2F, 2G and 2H still require independent execution/artifact verification before being treated as fully validated in this audit; source inspection alone is not run validation.
+
+F-03 — IMPORTANT: Phase 2E protocol text is incomplete relative to the corrected core definition
+docs/PHASE2E_PROTOCOL.txt lists S3 as “50% DCA + 25% Dip + 25% ATR8” but omits the “when ATR8 is active; otherwise S1” condition that is explicit in docs/PHASE2_PROTOCOL.txt and other extension protocols.
+Its 2026-09-28 note says S3 fallback was corrected and that pre-correction runs are superseded, but the protocol's candidate definition itself was not brought into full textual alignment. This is a specification inconsistency, separate from the code defect in F-01.
+Do not silently edit the frozen historical protocol after results. Preserve it and document the correction in a new versioned revalidation protocol.
+
+F-04 — IMPORTANT: current-state documentation is stale and contradictory
+- README.md says corrected Phase 2A/2C/2D/2E/2F/2G/2H reruns all completed and passed validation.
+- docs/README_RESEARCH_MAP.txt still says Phase 2 is ACTIVE, with Stage 2E frozen and pending execution.
+- docs/PHASE2_PROTOCOL.txt still says ACTIVE — Stage 2A entry-engine research.
+- docs/PHASE2I_OPERATIONAL_COMPARISON_2026-09-27.txt ends with a 2026-09-28 note saying corrected 2C/2E/2H runs remain in progress, despite later README claims.
+These documents were not kept synchronized. The map/protocol status text can mislead a future continuation into repeating completed stages, while README overstates the validity of the corrected Phase 2 gate in light of F-01.
+Required state until revalidation: Phase 1 and Phase 1B remain closed; Phase 2 overall synthesis is provisional/partially blocked for S3; Phase 3 remains blocked; Phase 1C remains proposed only and must not start before the audit/revalidation plan is approved.
+
+F-05 — IMPORTANT: Phase 1B closure is a screened closure, not a full robustness suite
+The Phase 1B protocol and final synthesis are explicit that later cost, external-universe, reserved-holdout and bootstrap tests were not run because no candidate survived development plus walk-forward screening. README's short statement “Phase 1B fixed-ensemble extension is CLOSED” is compatible with that, but future summaries must retain the qualification “closed after screening; later tests not run”. Do not imply every robustness dimension was completed for Phase 1B.
+
+F-06 — PORTFOLIO DATA SCOPE: mismatch is correctly disclosed, not reconciled
+portfolio_allocation.csv contains 13 instruments plus 5% cash (VT, SMH, BTCUSD, INDA, MSFT, NVDA, AVGO, GLD, URA, XLE, VHT, PLTR, QQQ). The Gemini snapshot previously supplied describes a different 14-position set including IBIT and SGOV. The proposal review correctly warns that neither source should be silently substituted for the other. No current IBKR position export or tax-lot reconciliation was present in the reviewed repository files. This remains a user-data dependency, not a basis for inventing current holdings.
+
+F-07 — PHASE 1/1B EVIDENCE LIMITS ARE GENERALLY DISCLOSED
+Phase 1 protocol and synthesis agree that there is no robust universal winner; the reserved ticker-universe holdout is explicitly described as generalization evidence, not independent temporal OOS. Value is omitted rather than declared a loser because comparable point-in-time valuation data are unavailable.
+Phase 1B final synthesis explicitly limits its conclusion to development plus walk-forward screening. These are good anti-overclaiming controls.
+
+F-08 — GEMINI REVIEW / PHASE 1C STATUS
+The proposal review correctly labels the Gemini portfolio as a candidate rather than a validated optimum, identifies the holdings mismatch, keeps tax-loss harvesting conditional on instrument-level Chilean tax treatment, and prohibits live migration/orders. Phase 1C is only proposed, not pre-registered or executed.
+This audit checked repository traceability and internal consistency; it did not independently re-perform the legal/tax research or verify each external tax/product source again. Those claims remain subject to the cited primary-source and professional-review gates already documented.
+
+WHAT REMAINS TRUSTWORTHY / WHAT MUST NOT BE OVERSTATED
+- Phase 1: its closed status and “no robust universal winner” conclusion are internally consistent in the reviewed protocol and synthesis. This was a static consistency check, not a full independent recomputation.
+- Phase 1B: no robust improvement was established at the development + walk-forward screen; later tests were not run.
+- Phase 2: do not treat the full S1-S4 robustness gate as fully validated. S3 in 2A/2D/2E is defective relative to the frozen rule. S1, S2 and S4 branches appear separately implemented in the inspected code, but a complete independent reproduction is still needed before reaffirming the entire Phase 2 synthesis.
+- Phase 2C/2F/2G/2H S3 branches show the intended split in source, but that does not independently certify their historical run artifacts.
+- Phase 3: remains blocked; no operating rule was frozen and no live orders are authorized.
+- Phase 1C: not started; must remain on hold until the audit plan and data methodology are approved.
+
+RECOMMENDED CORRECTIVE SEQUENCE — NOT YET EXECUTED
+1. Preserve all existing outputs and commits; do not overwrite historical artifacts.
+2. Create a versioned Phase 2 S3 revalidation protocol, explicitly defining the active8 and no-active8 branches, capital budgets, allocation-room behavior, same-day multi-asset handling and expected fallback.
+3. Implement S3 once in a shared engine/helper, or make every duplicated script import the same tested implementation. Avoid changing S1/S2/S4 behavior.
+4. Add semantic unit tests, not only output-shape tests:
+   - no active ATR8 -> S3 exactly matches S1;
+   - active ATR8 -> S3 allocates the opportunity budget 25% to Dip needs and 25% to ATR8 needs;
+   - no Dip need / no ATR8 need cases do not silently reallocate budget contrary to the frozen rules;
+   - multiple simultaneous assets and pending-order/allocation-room constraints;
+   - S1/S2/S4 regression controls.
+5. Re-run Phase 2A (all S1-S4 x D1-D3), Phase 2D (0% vs 5%), and the full Phase 2E robustness gate with a single verified engine commit. Re-run 2C/2F/2G/2H only if semantic tests or shared-engine changes affect their implementations; otherwise validate their run commit/artifact provenance and outputs.
+6. Rebuild the final synthesis from the new artifacts. Keep pre-correction and invalidated S3 outputs archived and clearly labelled; do not cherry-pick favorable outcomes.
+7. Synchronize README, research map and status headers only after the corrected runs are validated.
+8. Only then consider Phase 1C. It remains a separate extension and cannot change closed Phase 1/1B or corrected Phase 2 definitions.
+No code fix or research rerun was made during this audit.
+
+CHECKPOINT
+User approved fixing a checkpoint for the 2026-12-07 Gemini proposal review. Record this as a review checkpoint only; it does not certify the investment proposal, authorize portfolio changes, or freeze Phase 1C. This audit finding supersedes any assumption that the corrected Phase 2 gate was fully validated until S3 revalidation is complete.
