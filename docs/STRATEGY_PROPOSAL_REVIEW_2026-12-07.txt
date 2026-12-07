@@ -1,0 +1,125 @@
+STRATEGY PROPOSAL REVIEW — GEMINI COMPARISON
+Date: 2026-12-07
+Status: REVIEW / NO PORTFOLIO ORDERS AUTHORIZED
+
+PURPOSE
+Assess the user-supplied proposal for a 10–15+ year portfolio, identify factual and methodological corrections, and define research work that can be added without rewriting completed Phase 1 or Phase 2 results.
+
+EXECUTIVE CONCLUSION
+The proposal's central direction is credible: use a broad, low-cost global equity core; reduce single-stock, sector and thematic overlap; use contributions for soft rebalancing; and avoid keeping a large tactical cash reserve solely to await a correction.
+
+It is not yet a validated replacement strategy. The proposed 85% VWRA / 15% IB01 allocation is a reasonable candidate, not a proven optimum. Tax statements in the proposal are too categorical, and the proposed liquidation list must not be executed on the assumption that all losses automatically offset gains or that the resulting Chilean IGC is zero.
+
+The completed Phase 1 and corrected Phase 2 research remains frozen. Neither phase established a statistically robust universal winner. This proposal should be tested as a new, separately versioned passive-global benchmark/extension; it must not be inserted retrospectively into the completed tests or used to alter their results.
+
+IMPORTANT PORTFOLIO-DATA RECONCILIATION
+The user-provided Gemini snapshot describes 14 positions and includes IBIT and SGOV. The repository's current portfolio_allocation.csv instead contains 13 market instruments plus cash: VT, SMH, BTCUSD, INDA, MSFT, NVDA, AVGO, GLD, URA, XLE, VHT, PLTR and QQQ, plus 5% cash. It does not contain IBIT or SGOV. These are different snapshots/scopes. Do not use the repository target weights as current brokerage holdings, or the Gemini snapshot as the repository's frozen backtest universe, without reconciling an IBKR position export and the intended target portfolio.
+
+1. STRATEGY CLAIMS
+
+Passive global indexing:
+- Strong default benchmark for long-horizon, low-maintenance investing.
+- SPIVA data support the difficulty of active manager outperformance: as of 2026-06-30, 90.49% of US large-cap active funds underperformed the S&P 500 over 15 years. This is evidence about active funds, not proof that every individual stock-selection or systematic strategy must underperform.
+- It does not establish that passive global indexing maximizes return in every period or for every risk tolerance.
+
+DCA and cash:
+- Distinguish regular contributions from a lump sum already available. Regular monthly contributions should normally be invested as they become available according to the chosen allocation; that is not the same as deliberately holding a large cash balance.
+- Vanguard's 2023 study found immediate lump-sum investment beat a common three-month cost-averaging schedule about two-thirds of the time. This supports avoiding unnecessary delay when a lump sum is already available; it does not by itself invalidate a systematic, pre-registered pullback strategy.
+- Phase 2 tested a distinct ATR/pullback contribution process. Its robustness analysis did not establish a statistically robust advantage among S1-S4. It should remain an optional strategy candidate, not be assumed superior to a passive benchmark.
+
+Dividend growth / All-Weather:
+- Do not reject dividend strategies solely by assuming a 30% US withholding rate or reject diversified defensive allocations solely because they may lower expected return. Compare after-tax total return, fees, volatility and drawdown under the actual investor's tax status and objectives.
+
+2. TAX AND DOMICILE CORRECTIONS — CHILE RESIDENT
+
+US dividend withholding:
+- The blanket 30% statement is not generally correct for an eligible Chilean treaty resident with valid documentation. The US-Chile income tax treaty became effective for withholding payments from 2024-02-01; IRS treaty tables list a 15% general rate for US corporate dividends paid to Chile residents (subject to treaty eligibility, beneficial ownership and valid broker documentation such as W-8BEN).
+- Confirm the actual withholding on IBKR tax vouchers/1042-S and account documentation. Do not assume the treaty rate was applied automatically.
+- An Irish-domiciled UCITS holding US shares generally bears US dividend withholding inside the fund, commonly 15% under the US-Ireland treaty. Accumulation does not eliminate this fund-level withholding; it changes how the fund handles distributions to investors.
+
+Chile tax on foreign investments:
+- SII guidance states Chile residents are subject to tax on Chilean and foreign-source income; foreign-source income is generally considered on a received basis under Article 12, and foreign share disposals are subject to the applicable general regime under Article 41B rather than automatically receiving the domestic Article 17(8) treatment.
+- An accumulating share class does not make all economic income automatically tax-free in Chile. The precise recognition of retained fund income, distributions, disposal gains, fund legal form and any relevant anti-deferral rules must be confirmed for the exact ISIN and taxpayer circumstances. Do not promise annual tax deferral or zero IGC without a Chilean cross-border tax opinion.
+- Foreign tax credits may be available under Article 41A for specified foreign taxes/income, subject to detailed statutory requirements and limits. Preserve broker statements, tax vouchers, acquisition costs, FX rates and annual transaction records.
+
+Tax-loss harvesting:
+- Realized losses can sometimes offset realized gains under the foreign-investment regime when the transactions belong to the same taxpayer, tax period and applicable tax regime. SII Oficio 750 (2024) discusses such offset for foreign share disposals under Article 41B.
+- This is not a blanket rule that any loss offsets any gain. SII Oficio 1721 (2021) rejected cross-offsetting a foreign-share result against a domestic-share result under the domestic Article 54 mechanism. Asset classification, source, tax regime, treaty status and the nature of the ETF/fund unit matter.
+- Latent losses do not offset anything until a taxable disposal occurs. Do not liquidate the proposed list solely on the promise of near-zero IGC. Obtain a position-by-position tax-lot calculation from a Chilean tax adviser before year-end sales.
+
+US estate tax:
+- IRS guidance identifies certain US-situs assets, including US marketable securities, and states that a nonresident noncitizen estate generally has a USD 60,000 filing threshold for US-situs assets (subject to the full rules and applicable treaties).
+- An Irish-domiciled UCITS share is issued by a non-US fund, which can materially change the US-situs analysis compared with directly holding US-domiciled ETF shares. Treat domicile as a legitimate estate-planning consideration, but have counsel confirm the exact fund issuer, legal structure, situs and estate position. Do not treat the USD 60,000 threshold as a tax-free allowance or a complete estate-tax calculation.
+
+3. ETF / PORTFOLIO CONSTRUCTION CHECK
+
+VWRA:
+- Vanguard FTSE All-World UCITS ETF, USD accumulating share class, ISIN IE00BK5BQT80, Ireland-domiciled, OCF 0.14% in the 2026-09-30 factsheet.
+- Tracks FTSE All-World: developed and emerging-market large- and mid-cap equities. It is broad global diversification, but not a complete all-cap market portfolio because it does not include the full small-cap universe.
+- A single-equity-fund core is simpler than the modular alternative and includes emerging markets. The share class is accumulating; the LSE USD ticker is VWRA.
+
+IB01:
+- iShares $ Treasury Bond 0-1yr UCITS ETF, ISIN IE00BGSF1X88, Ireland-domiciled, accumulating, TER 0.07%.
+- It holds short-duration US Treasury exposure (effective duration shown around 0.33 years in the referenced factsheet). It is not identical to SGOV's 0-3 month Treasury-bill exposure. Compare duration, yield, spread, liquidity, currency, tax treatment and tracking before substitution.
+- A 15% allocation is a risk-budget decision, not a tax optimization that can be assumed to maximize long-run growth.
+
+Modular proposal:
+- CSPX + EXUS + WSML + IB01 is not a neutral global-market portfolio as proposed. EXUS excludes the US and emerging markets; CSPX is US large-cap; WSML is developed-market small-cap, not small-cap value.
+- Official iShares factsheet identifies WSML as tracking MSCI World Small Cap, with 0.35% TER, Ireland domicile and accumulating income. It is not a dedicated small-cap value factor fund.
+- The proposed 15% WSML sleeve is a deliberate size tilt, while omitting emerging markets. It adds complexity and tracking error without a stated evidence-based reason. Do not adopt this modular allocation as a global-neutral portfolio.
+
+4. REBALANCING AND CONTRIBUTIONS
+
+- Soft rebalancing with new contributions is a sensible tax-aware default: direct new cash to underweights before selling existing positions.
+- "Never sell winners" is too absolute. Risk limits, concentration, a changed investment thesis, liquidity needs or a strategic allocation change can justify selling.
+- A fixed +/-5 percentage-point band is not self-defining: it has very different meaning for a 5% target and a 40% target. Define any tolerance as either a relative band or percentage-point band, specify a maximum satellite/sector exposure, and test it before implementation.
+- Do not add a new tactical cash reserve solely to buy a -20% to -25% market decline unless this is a separately frozen allocation rule. Keep operational/emergency cash separate from portfolio target allocation.
+
+5. TRANSACTION COSTS AND LSE EXECUTION
+
+- The stated USD 1.70-4.00 commission on a USD 300 order would represent about 0.57%-1.33% of the order, before FX conversion, spread and other costs. To keep commission alone below 0.5%, order size would need to be approximately USD 340-800 at those quoted fees.
+- Confirm the actual IBKR pricing plan, LSE venue, order minimums, currency conversion and market spread. A fixed purchase threshold should be calculated from the real fee schedule, not assumed.
+- Grouping purchases can reduce fixed-fee drag, but should not create prolonged cash drag or unintentional drift from the target allocation.
+
+6. RECOMMENDED RESEARCH CHANGE
+
+Create a new, separately versioned passive-global benchmark extension (working label: Phase 1C). Do not modify closed Phase 1/1B or corrected Phase 2 definitions.
+
+Pre-register a small, non-optimized comparison:
+A. 100% global equity (VWRA/FTSE All-World proxy).
+B. 90% global equity / 10% short US Treasury (IB01 proxy).
+C. 85% global equity / 15% short US Treasury (Gemini's simple proposal).
+D. 80% global equity / 20% short US Treasury.
+
+Compare with the existing Buy & Hold and DCA baselines and report:
+- identical investable start/end dates and monthly contribution schedule;
+- total-return series with dividends reinvested, currency conversion to the investor's reporting currency, and consistent treatment of cash;
+- fund OCF, realistic IBKR commissions, FX conversion and bid/ask costs;
+- CAGR / money-weighted and time-weighted return, volatility, max drawdown, Sharpe/Sortino, recovery, turnover and cash drag;
+- common and expansive histories, chronological walk-forward/regime splits and a reserved holdout;
+- a separate tax sensitivity layer only after instrument-level Chilean treatment is confirmed.
+
+Use the actual available history of each ETF and an appropriate pre-inception index proxy only when the proxy is documented and the transition is handled consistently. Do not splice price-only series with total-return series or silently mix currencies. Freeze the scenarios before inspecting comparative results. Report the 85/15 allocation as a candidate, not a winner.
+
+DECISION / ACTIONS
+1. Do not execute Gemini's liquidation list or migrate the live account yet.
+2. Reconcile the actual IBKR holdings and tax lots against the Gemini snapshot and repository target universe.
+3. Obtain a Chilean tax review of US-listed ETFs, Irish UCITS accumulating ETFs, realized foreign losses/gains, foreign tax credits and estate situs.
+4. Add Phase 1C as a new research extension only after the user confirms the proposed candidate set and data methodology.
+5. Keep the current Phase 1/Phase 2 evidence and Phase 3 operating-rule freeze unchanged. No live order generation or execution is authorized.
+
+REFERENCE SOURCES
+- SII FAQ, foreign share disposals and foreign-source income: https://www.sii.cl/preguntas_frecuentes/declaracion_renta/001_140_1578.htm
+- SII FAQ, Chile residents' worldwide investment income (AT 2026): https://www.sii.cl/preguntas_frecuentes/declaracion_renta/001_140_0597.htm
+- SII Circular 43/2021, offsetting rules: https://www.sii.cl/normativa_legislacion/circulares/2021/circu43.pdf
+- SII Oficio 750/2024, foreign share gain/loss offset under same taxpayer, period and regime: https://buscadortributario.cl/doc/oficio/750/2024
+- SII Oficio 1721/2021, no domestic Article 54 cross-offset between foreign and domestic share disposal results: https://www4.sii.cl/gabineteAdmInternet/descargaArchivo?acc=download&extension=pdf&id=532a1db4-dec3-43a5-adfc-76744ece149c&mediaType=application%2Fpdf&nombreDocumento=1721-07%2F07%2F2021.pdf
+- IRS, estate tax for nonresident noncitizens: https://www.irs.gov/businesses/small-businesses-self-employed/frequently-asked-questions-on-estate-taxes-for-nonresidents-not-citizens-of-the-united-states
+- IRS, Chile treaty documents: https://www.irs.gov/businesses/international-businesses/chile-tax-treaty-documents
+- IRS Publication 4011 (2026), treaty dividend table: https://www.irs.gov/pub/irs-pdf/p4011.pdf
+- Vanguard, VWRA factsheet (2026-09-30): https://fund-docs.vanguard.com/FTSE_All-World_UCITS_ETF_USD_Accumulating_9679_EU_INT_EN.pdf
+- iShares, IB01: https://www.ishares.com/uk/individual/en/products/307243/ishares-treasury-bond-0-1yr-ucits-etf
+- iShares, WSML factsheet (2026-10): https://www.ishares.com/gls-download/literature/fact-sheet/wsml-ishares-msci-world-small-cap-ucits-etf-fund-fact-sheet-en-gb.pdf
+- S&P SPIVA: https://www.spglobal.com/spdji/en/research-insights/spiva/
+- Vanguard, lump sum vs cost averaging (2023): https://corporate.vanguard.com/content/dam/corp/research/pdf/cost_averaging_invest_now_or_temporarily_hold_your_cash.pdf
+
