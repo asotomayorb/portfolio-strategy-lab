@@ -11,8 +11,8 @@ The investment application is being simplified and separated from this research 
 
 This repository remains the research record for Phase 1/Phase 2 and provider evaluations. Application source code is intended for a separate GitHub repository; do not add application code or dependencies to the backtest/research engine.
 
-## Current status — 2026-09-28
-Phase 1 is COMPLETE. Phase 1B fixed-ensemble extension is CLOSED. Phase 2 has completed the full corrected revalidation after the S2/S3 definition errors discovered on 2026-09-28. Corrected rules: S2 uses 50% DCA + 50% ATR8 when ATR8 is active and otherwise exactly S1; S3 uses 50% DCA + 25% Dip + 25% ATR8 when ATR8 is active and otherwise exactly S1. All corrected Phase 2A/2C/2D/2E/2F/2G/2H runs completed successfully and passed validation. The prior Phase 2 state is preserved in Git history and reports/PHASE2_PRE_S3_CORRECTION_ARCHIVE_2026-09-28.txt. The corrected robustness gate does not establish statistically robust separation among S1-S4. The final corrected synthesis is reports/PHASE2_FINAL_SYNTHESIS_2026-09-28.txt. Phase 3 remains blocked until a human explicitly freezes an operating rule set.
+## Current status — 2026-12-07
+Phase 1 is closed with no robust universal winner. Phase 1B is closed after development + walk-forward screening; later ensemble cost/external/holdout/bootstrap tests were not run. Phase 2 is PROVISIONAL / BLOCKED for S3 revalidation: the 2026-12-07 code audit found that the main Phase 2A engine does not implement the frozen S3 25% Dip + 25% ATR8 split when ATR8 is active. Phase 2D and 2E reuse that engine, so their S3 outputs and the full S1-S4 robustness conclusion are not valid until controlled reruns. See docs/PROJECT_AUDIT_CONTEXT_CONTINUITY_2026-12-07.txt. The current dataset review also found survivorship/selection limitations, a short common history, non-homogeneous expanding history and a 2026-09-11 vs 2026-09-24 coverage discrepancy. See docs/DATASET_BIAS_AND_S0_CASH_BENCHMARK_REVIEW_2026-12-07.txt. S0 (100% monthly DCA) and CASH-ONLY (0% nominal) are now defined as required Phase 2 benchmarks but have NOT been executed. Phase 3 remains blocked; Phase 1C remains proposed only.
 
 Phase 1 compared Buy & Hold, DCA, Momentum, Rotation, Moving Average, Dynamic Allocation and Risk Parity. Value is intentionally omitted until comparable point-in-time historical valuation data are available; it is not treated as a failed strategy.
 
@@ -289,3 +289,16 @@ A static repository audit found a material Phase 2 implementation mismatch: the 
 The research map, Phase 2 protocol status header and Phase 2I operational comparison also contain stale status text. Do not use those status labels to resume execution without reconciling them against this audit.
 
 Full findings and a controlled corrective sequence are recorded in `docs/PROJECT_AUDIT_CONTEXT_CONTINUITY_2026-12-07.txt`. No strategy code or historical result was changed by the audit. Phase 1 and Phase 1B remain closed; Phase 2 is provisional/blocked for S3 revalidation; Phase 3 remains blocked; Phase 1C is proposed only and has not started.
+
+
+## Approved checkpoints and data/universe audit — 2026-12-07
+
+The user approved a checkpoint of the 2026-12-07 project continuity audit. This checkpoint records the audit state; it does not approve live trading, a portfolio migration, or Phase 1C.
+
+The follow-up dataset audit concludes that the 13-instrument current portfolio dataset is suitable for exploratory analysis of this specific portfolio, but insufficient to establish general long-horizon strategy robustness. The common history is approximately six years and begins with PLTR on 2020-09-30; the 319-month expanding history has changing asset composition. The universe is selected from current holdings and omits delisted/failed instruments, so it does not correct survivorship/selection bias. ETF external and reserved holdouts are generalization samples, not point-in-time survivorship-free universes. Current CSV coverage is also inconsistent: 11/13 assets end 2026-09-11 while BTC and INDA end 2026-09-24, despite reports/protocols using 2026-09-24 as the endpoint. The exact data snapshot used by historical workflows must be reconciled.
+
+Additional benchmark definitions are registered for the next controlled Phase 2 comparison:
+- S0 — 100% monthly DCA into the frozen target allocation, no Dip/ATR timing.
+- CASH-ONLY — same monthly contributions held as cash at 0% nominal return, no asset purchases.
+
+Neither benchmark has been backtested yet. Do not substitute Phase 1 B1 results for Phase 2 S0; their capital-flow mechanics differ. Run S0, CASH-ONLY and corrected S1-S4 on the same data snapshot, contribution dates, costs, execution and cash-floor assumptions. S3 revalidation remains a prerequisite. Full analysis and protocol are in `docs/DATASET_BIAS_AND_S0_CASH_BENCHMARK_REVIEW_2026-12-07.txt`.
