@@ -1,0 +1,102 @@
+AUDITORÍA DE UNIVERSO Y DATOS + BENCHMARKS S0 / CASH-ONLY
+Fecha: 2026-12-07
+Estado: [PENDIENTE: ejecución comparativa bloqueada hasta corregir S3 y congelar el protocolo]
+Repositorio: asotomayorb/portfolio-strategy-lab
+
+1. ALCANCE Y RESULTADO EJECUTIVO
+Se revisaron README, protocolos Phase 1/2, síntesis, configuración, asignación, informe de calidad de datos, evaluación del proveedor y los 13 CSV históricos actualmente presentes en tickers/.
+Conclusión: el dataset sirve para describir cómo se habrían comportado estas reglas sobre esta cartera concreta y en las ventanas observadas, pero NO es suficiente para afirmar que S1-S4 sean estrategias robustas para un horizonte patrimonial de 10-15+ años ni para inferir resultados generalizables a un universo amplio. Hay sesgo de selección/supervivencia, concentración, historia común corta, historia expansiva no homogénea y un desfase de cobertura al final del período.
+No se debe reinterpretar el análisis anterior como una prueba representativa de todos los activos invertibles. La conclusión prudente de “no hay ganador robusto” sigue siendo la única defendible; cualquier aparente ventaja de CAGR es especialmente frágil.
+
+2. INVENTARIO DEL DATASET ACTUAL
+13 instrumentos en tickers/: 12 acciones/ETF listados en EE.UU. y BTC.
+Cobertura observada en los CSV actuales:
+- AVGO: 2009-08-06 a 2026-09-11
+- BTC: 2010-07-18 a 2026-09-24
+- GLD: 2004-11-18 a 2026-09-11
+- INDA: 2012-02-06 a 2026-09-24
+- MSFT: 2000-01-03 a 2026-09-11
+- NVDA: 2000-01-03 a 2026-09-11
+- PLTR: 2020-09-30 a 2026-09-11
+- QQQ: 2000-01-03 a 2026-09-11
+- SMH: 2000-05-11 a 2026-09-11
+- URA: 2010-11-05 a 2026-09-11
+- VHT: 2004-01-30 a 2026-09-11
+- VT: 2008-06-26 a 2026-09-11
+- XLE: 2000-01-03 a 2026-09-11
+El comienzo de la historia común de Phase 1/2 queda determinado por PLTR: 2020-09-30. La Phase 1 documenta 71 meses de historia común y 319 meses de historia expansiva; Phase 2 usa una historia común aproximada 2020-09-30 a 2026-09-24.
+Los archivos actuales no comparten la fecha final declarada en varios informes: 11 de los 13 terminan el 2026-09-11; solo BTC e INDA llegan al 2026-09-24. Los motores Phase 2 cargan tickers/*.csv y mantienen precios válidos previos cuando faltan observaciones. Por ello, los últimos días de informes con fecha final 2026-09-24 pueden contener marks stale para 11 instrumentos. Se debe verificar el snapshot exacto de datos/commit usado por cada workflow histórico antes de afirmar que todos los activos fueron valorados con precios del 24 de septiembre. Esta diferencia no prueba por sí sola que todo el backtest esté mal, pero sí es una discrepancia material de trazabilidad y fecha efectiva de valoración.
+
+3. SUFICIENCIA TEMPORAL
+Historia común (~6 años):
+- Insuficiente para evaluar de manera confiable una estrategia de largo plazo de 10-15+ años.
+- Está fuertemente concentrada en el período post-2020: recuperación de COVID, ciclo alcista de tecnología/IA, cambios de tasas y episodios de inflación. No incluye dentro de una muestra común el estallido puntocom, la crisis financiera global ni ciclos completos de tasas/commodities.
+- La muestra mensual de 71 observaciones es corta para estimar con precisión CAGR, Sharpe, drawdown extremo y probabilidades de superioridad. Bootstrap no crea nueva información histórica; con una muestra corta y dependiente, los intervalos seguirán siendo amplios.
+
+Historia expansiva (~26.6 años):
+- Aporta contexto de regímenes anteriores para activos antiguos, pero no constituye una cartera homogénea desde 2000.
+- Los activos entran en fechas distintas; antes de la salida a bolsa/lanzamiento de PLTR, VT, BTC, INDA, URA y otros, la composición disponible es diferente. La estrategia puede operar sobre un subconjunto distinto en cada período.
+- No es correcto interpretar su CAGR como si los 13 activos hubieran estado disponibles desde el inicio ni comparar el riesgo de esos años como una exposición constante a la cartera actual.
+- La expansión temporal reduce el sesgo de mirar solo 2020-2026, pero introduce composición histórica variable y no resuelve la selección ex-post del universo.
+
+4. SUPERVIVENCIA, SELECCIÓN Y CONCENTRACIÓN
+Riesgos confirmados por el diseño del universo:
+- El universo principal está formado por instrumentos que hoy integran la cartera actual. No es un universo point-in-time de activos que podían elegirse en cada fecha.
+- No incluye empresas/ETF desaparecidos, fusionados, liquidados o excluidos que podrían haber sido elegibles en el pasado. El sesgo de supervivencia afecta especialmente las conclusiones de estrategias de momentum, rotación y selección top-N.
+- PLTR fija el comienzo común en 2020, lo que evita simular PLTR antes de existir, pero no corrige la selección ex-post de los otros 12 activos ni hace representativo el período.
+- La cartera contiene solapamiento y concentración temática: VT ya contiene una exposición global diversificada, mientras QQQ, SMH, MSFT, NVDA y AVGO elevan el peso en tecnología/semiconductores; INDA, URA y XLE añaden apuestas geográficas/sectoriales específicas. Tener 13 símbolos no equivale a 13 fuentes independientes de riesgo.
+- Los ETF históricos representan sus propias carteras históricas, que cambian con el tiempo; el ticker actual no representa una composición constante de componentes subyacentes.
+- Los tests external-universe y reserved-holdout con ETF no son una corrección completa del survivorship bias. Son pruebas de generalización a otros ETF supervivientes y seleccionados, no un universo point-in-time con fondos/empresas desaparecidos.
+
+5. CALIDAD DE DATOS Y TRAZABILIDAD
+- docs/DATA_QUALITY_V1.md documenta 33 observaciones BTC con OHLC inválido, excluidas de cálculos que dependen de esos campos. Es correcto no corregirlas silenciosamente, pero debe medirse su impacto mediante una sensibilidad BTC incluida/excluida y revisar la fila anómala del 2014-02-26.
+- Los 12 instrumentos no-BTC pasaron validación estructural en la auditoría de calidad documentada.
+- La cobertura final actual (11 activos a 2026-09-11, BTC/INDA a 2026-09-24) no coincide con el cutoff 2026-09-24 de protocolos/resultados. Los workflows que ejecutaron datos remotos o generaron datos en CI deben preservar artefactos de entrada o hashes por ticker, no solo el resultado final.
+- Antes de nueva comparación, congelar un snapshot único, con hashes, timezone, calendario, adjusted/unadjusted y tratamiento de dividendos/distribuciones, splits y datos ausentes. No mezclar precios ajustados con OHLC no ajustado para señales ATR.
+
+6. ADECUACIÓN DE LOS TESTS EXISTENTES
+- Walk-forward cronológico es útil para régimen temporal, pero cuatro folds sobre un universo fijo no eliminan sesgo de supervivencia ni reemplazan datos point-in-time.
+- Leave-one-asset-out mide dependencia de nombres concretos, pero no prueba generalización a activos que no fueron elegidos.
+- External ETF universe y reserved ETF holdout amplían el conjunto de tickers, pero siguen condicionados a instrumentos supervivientes y no corrigen la selección histórica.
+- Bootstrap de 5.000 réplicas cuantifica incertidumbre condicionada a los datos y al universo elegidos; no corrige sesgo de selección, errores de cobertura ni cambios estructurales.
+- La afirmación previa “robustness suite complete” debe entenderse como suite completada según su protocolo interno, no como garantía de ausencia de sesgos de datos/universo.
+
+7. BENCHMARKS ADICIONALES: DEFINICIONES PROPUESTAS
+Se requieren dos referencias adicionales, comparadas en la misma Phase 2, universo, calendario de aportes, precios, costos, ventana, target allocation y reglas de valoración.
+
+S0 — DCA 100% (benchmark pasivo de aportes periódicos)
+- Capital inicial: USD 0.
+- Aporte: USD 1.000 cada mes, en las mismas fechas que S1-S4.
+- El 100% del presupuesto mensual destinado a inversión se compra en la siguiente apertura válida, distribuyendo según los pesos objetivo de portfolio_allocation.csv entre los activos con datos y espacio de asignación.
+- Sin señales Dip, ATR8, momentum ni timing; sin aportes acumulados esperando caídas.
+- Mismo límite de asignación por activo y mismo cash floor del 5% que el baseline Phase 2. Los importes que no puedan invertirse por ese límite/floor permanecen en cash; no se deben redistribuir de forma oportunista.
+- Mismos costos Phase 2: 10 bps comisión + 5 bps slippage.
+- Rebalanceo: no vender posiciones por drift; únicamente aportes nuevos, salvo que el motor base obligue a otra cosa, en cuyo caso debe quedar documentado.
+- Métricas: equity final, contribuciones totales, CAGR/TWR ajustado por aportes, XIRR/retorno monetario, max drawdown, Sharpe, exposición/cash y turnover.
+
+CASH-ONLY — aportes no invertidos, 0% nominal
+Nombre elegido: “Cash-only (0% nominal)” o “aportes en efectivo sin rendimiento”. Es más preciso que “no inversión”, ya que sí existe acumulación de ahorro, pero no compra de activos.
+- Capital inicial: USD 0.
+- Los mismos USD 1.000 mensuales, en las mismas fechas.
+- Cada aporte se conserva en efectivo sin intereses, sin comisiones y sin ganancias/pérdidas de mercado.
+- Valor final = suma nominal de aportes; retorno nominal = 0%.
+- No se debe presentar Sharpe ni CAGR de precios como si fuese un activo invertido. Reportar valor final, aportes totales y XIRR nominal 0%.
+- Inflación e impuestos quedan fuera de este benchmark deliberadamente. Si luego se desea poder adquisitivo real, añadir una serie CPI aparte; no confundirlo con “dinero bajo el colchón”.
+
+8. PROTOCOLO DE COMPARACIÓN Y ESTADO
+Comparación requerida: S0, CASH-ONLY, S1, S2, S3, S4, todos en el mismo período común y, como análisis secundario, expanding history con disponibilidad real por activo.
+La comparación principal debe ser common-history, mismo snapshot de datos, mismos aportes, mismo universo/target, mismos costos, ejecución next-session-open y 5% cash floor. Publicar métricas de capital final y XIRR además de TWR/CAGR, porque CAGR/TWR por sí solo no expresa cuánto dinero acumuló cada flujo de aportes.
+No mezclar la Phase 1 B1 DCA con S0: Phase 1 usa otro diseño de capital inicial, ventana y reglas. Sus métricas no son un sustituto del benchmark Phase 2.
+S3 queda bloqueada hasta la corrección ya identificada en docs/PROJECT_AUDIT_CONTEXT_CONTINUITY_2026-12-07.txt. S1/S2/S4 y S0/CASH-ONLY podrán compararse en el mismo rerun corregido; no presentar la síntesis antigua como comparación válida contra S0.
+No se ejecutó ningún backtest nuevo en esta revisión. Los valores numéricos de S0 y CASH-ONLY no se inventan; la ejecución queda pendiente del protocolo congelado y del motor S3 corregido.
+
+9. RECOMENDACIÓN
+El dataset actual es suficiente para investigación exploratoria de la cartera concreta, no para validación robusta de largo plazo ni para declarar una estrategia ganadora. Antes de cualquier decisión:
+A. Corregir y revalidar S3 en el motor compartido.
+B. Ejecutar S0 y CASH-ONLY con comparación apples-to-apples.
+C. Reconciliar el snapshot de datos y la discrepancia de fecha final.
+D. Añadir sensibilidad de BTC excluido, y reportar concentración/dependencia.
+E. Para afirmar robustez de estrategias generales, construir un universo point-in-time con activos delistados/retirados y constituyentes históricos, o limitar expresamente el alcance a “esta cartera fija actual”.
+F. Para un horizonte 10-15+ años, ampliar el período de evaluación común con instrumentos/índices representativos disponibles históricamente, sin inventar precios previos al lanzamiento y sin introducir proxies retrospectivos sin pre-registro.
+
+No se modificaron scripts ni resultados históricos. No se ejecutó ningún backtest en este paso.
