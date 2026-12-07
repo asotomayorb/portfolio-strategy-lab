@@ -278,3 +278,14 @@ The Gemini proposal has been reviewed and recorded in `docs/STRATEGY_PROPOSAL_RE
 
 Recommendation: retain completed Phase 1/1B and corrected Phase 2 results unchanged. A separately versioned Phase 1C passive-global benchmark extension (100/0, 90/10, 85/15 and 80/20 global equity / short Treasury scenarios) is proposed for pre-registration, not yet approved or executed. Reconcile actual IBKR positions/tax lots and obtain Chilean tax review before any liquidation or UCITS migration. No Phase 3 or live-order gate is changed.
 
+
+
+## Project continuity and implementation audit — 2026-12-07
+
+The user approved a checkpoint of the Gemini proposal review. This is a review checkpoint only: it does not approve a portfolio migration, authorize orders, or freeze Phase 1C.
+
+A static repository audit found a material Phase 2 implementation mismatch: the main engine `scripts/run_phase2a.py` routes S3 through the S1-style 50% opportunity allocation even when ATR8 is active, instead of splitting the opportunity budget into 25% Dip + 25% ATR8. `scripts/run_phase2d.py` and `scripts/run_phase2e.py` reuse that engine, so their S3 outputs are not valid evidence for the frozen S3 definition. The Phase 2E S3-vs-S1 comparison is especially compromised because those paths make the two strategies effectively identical. Separate S3 branches in 2C/2F/2G/2H contain the intended split, but source inspection alone does not validate their historical run artifacts.
+
+The research map, Phase 2 protocol status header and Phase 2I operational comparison also contain stale status text. Do not use those status labels to resume execution without reconciling them against this audit.
+
+Full findings and a controlled corrective sequence are recorded in `docs/PROJECT_AUDIT_CONTEXT_CONTINUITY_2026-12-07.txt`. No strategy code or historical result was changed by the audit. Phase 1 and Phase 1B remain closed; Phase 2 is provisional/blocked for S3 revalidation; Phase 3 remains blocked; Phase 1C is proposed only and has not started.
