@@ -302,3 +302,6 @@ Additional benchmark definitions are registered for the next controlled Phase 2 
 - CASH-ONLY — same monthly contributions held as cash at 0% nominal return, no asset purchases.
 
 Neither benchmark has been backtested yet. Do not substitute Phase 1 B1 results for Phase 2 S0; their capital-flow mechanics differ. Run S0, CASH-ONLY and corrected S1-S4 on the same data snapshot, contribution dates, costs, execution and cash-floor assumptions. S3 revalidation remains a prerequisite. Full analysis and protocol are in `docs/DATASET_BIAS_AND_S0_CASH_BENCHMARK_REVIEW_2026-12-07.txt`.
+
+## Cross-asset research universe proposal — 2026-12-09
+A proposed 19-ETF cross-asset universe plus a separate BTCUSD extension is documented in `docs/RESEARCH_UNIVERSE_PROPOSAL_2026-12-09.txt`. It is **PENDING user approval and NOT frozen**. The proposal distinguishes a fixed asset-class proxy study from a point-in-time survivorship-free selection universe, keeps the existing 13-instrument portfolio as a separate case study, and requires authenticated provider coverage/data-quality checks before acquisition. No data were downloaded and no backtests were run. Phase 2 remains provisional/blocked for S3 revalidation; this proposal does not start Phase 1C or unblock Phase 3.
