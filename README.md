@@ -503,3 +503,16 @@ This is a new research track, not a retroactive expansion of historical Phase 1/
 **No backtests, production snapshots, provider approval, Phase 2 allocation changes, or Render changes are authorized by this architecture approval.** Twelve Data Basic remains NOT APPROVED. Pending gates are offline test validation, authenticated IEMG coverage, independent VWO/IEMG OHLC and split reconciliation, and licensing verification.
 
 Files added/modified: `docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt` (new), `docs/README_RESEARCH_MAP.txt`, and `README.md`. No strategy code, historical protocol, portfolio allocation, dependencies, production data, or Render configuration changed. **[PENDIENTE: complete the existing data/test/licensing gates; then freeze the R1 coverage protocol and request separate authorization before any Master-20 backtest.]**
+
+
+## Checkpoint — Master-20 architecture approved; R1 protocol registered — 2026-12-09
+
+**Checkpoint fixed at user request.** The approved architecture is recorded in `docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt` (architecture commit `829d3259c0773b825fc81ca72da93256c8562a72`). This checkpoint freezes the research-governance design only: Master-20 coverage representation, tiered comparable/core/extended/class panels, legacy-vs-integrity-rerun-vs-prospective separation, BTC calendar controls, holdout/leakage rules, and data/licensing gates. It does not certify data eligibility or authorize any backtest.
+
+**Next protocol registered:** `docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt` defines the 20-instrument metadata schema, hard validation rules, independent OHLC/split reconciliation, eligibility states, outputs and execution order. `docs/README_RESEARCH_MAP.txt` indexes both protocols. R1 is an inventory/integrity stage only. No market-data retrieval or backtest was initiated.
+
+**Validation status:** existing GitHub Actions run [48302148854](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48302148854) remains in progress. Its `pytest -q --durations=10` step completed successfully, but later legacy Phase 1 workflow stages were still running; job logs were unavailable (404 while active). Do not interpret this as a completed workflow or as validation of a newly implemented R1 validator (none has been added yet).
+
+Current gates: choose/review an independent data source and its licence/adjustment semantics; then implement R1 schema and synthetic-fixture offline tests; validate CI; obtain separate authorization before authenticated retrieval; reconcile the full Master-20 and freeze eligibility. EEM remains quarantined, VWO provisional, IEMG diagnostic-only, other Master-20 assets not yet assessed under R1, and Twelve Data Basic remains NOT APPROVED. No strategy, historical protocol/result, Phase 2 allocation, dependency, production data or Render configuration changed.
+
+Files added/modified in this step: `docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt` (new), `docs/README_RESEARCH_MAP.txt`, and `README.md`. **[PENDIENTE: review independent-source licensing/methodology and implement/test R1 schema before any new data retrieval or backtest.]**
