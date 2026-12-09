@@ -246,3 +246,41 @@ def test_main_reports_replacement_candidate_separately(monkeypatch, capsys):
     assert '"replacement_candidate_results"' in output
     assert '"all_symbols_have_valid_history": true' in output
     assert "private-token" not in output
+
+
+def test_window_diagnostics_isolate_duplicate_dates_by_request_window(monkeypatch):
+    def fake_get_json(params, token):
+        if "end_date" in params:
+            values = [_row("2008-01-02"), _row("2008-01-02"), _row("2008-01-03")]
+        else:
+            values = [_row("2017-01-03"), _row("2026-12-08")]
+        return {"meta": {"currency": "USD"}, "values": values}
+
+    monkeypatch.setattr(probe, "_get_json", fake_get_json)
+    result = probe.check_symbol("EEM", "private-token")
+    assert result["duplicate_dates"] == 1
+    assert [window["duplicate_dates"] for window in result["window_results"]] == [1, 0]
+    assert result["window_results"][0]["requested_end"] == "2016-12-31"
+    assert result["window_results"][1]["requested_start"] == "2017-01-01"
+
+
+def test_common_window_accepts_first_trading_day_of_2008(monkeypatch, capsys):
+    monkeypatch.setenv("TWELVE_DATA_API_KEY", "private-token")
+    monkeypatch.setattr(sys, "argv", ["probe"])
+    latest = date.today().isoformat()
+
+    def fake_check(symbol, token, start_date):
+        first = "2010-07-18" if symbol == probe.BTC_SYMBOL else "2008-01-02"
+        return {
+            "symbol": symbol,
+            "first_valid_date": first,
+            "latest_bar_date": latest,
+            "latest_bar_age_calendar_days": 0,
+            "coverage_pass": True,
+        }
+
+    monkeypatch.setattr(probe, "check_symbol", fake_check)
+    assert probe.main() == 0
+    output = capsys.readouterr().out
+    assert '"etf_common_start": "2008-01-02"' in output
+    assert '"expected_etf_common_window_pass": true' in output
