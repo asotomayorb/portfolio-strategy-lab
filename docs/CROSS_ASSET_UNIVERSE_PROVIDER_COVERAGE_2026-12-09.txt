@@ -23,14 +23,14 @@ TIINGO AUTHENTICATED CURRENT REFERENCE PRICES
 ---------------------------------------------
 Initial unpaced run: https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48239666532
 Offline unit tests passed (16 tests). The API secret was present. The first 11 symbols (SPY, IWM, EFA, EEM, QQQ, VTV, XLE, SHY, IEF, TLT, TIP) returned a positive reference price and timezone-aware timestamp. The remaining nine requests received HTTP 429. This is a rate-limit result, not evidence that those symbols are unsupported.
-A conservative six-second inter-request pacing guard was added. A paced authenticated rerun is pending in GitHub Actions; do not infer its outcome until its run completes.
+A conservative six-second inter-request pacing guard was added. Paced rerun: https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48239755348. All 20 requests returned HTTP 429, consistent with the hourly request quota having already been exhausted by the earlier workflow pushes in the same hour. This second run is inconclusive and does not establish that any symbol is unsupported. The authenticated probe was changed so future pushes run offline tests only; a deliberate manual dispatch is required for another live run after the quota resets.
 Tiingo current-price coverage is distinct from historical-depth coverage. No history query, WebSocket soak, IBKR comparison, or execution-price validation has been performed for this universe.
 
 PROVIDER DECISION
 -----------------
 Neither provider is approved for this expanded research universe:
 - EODHD: 20/20 symbols have basic daily bars, but only ~1 year is currently entitled/returned. Full historical access would require a separately approved plan change; no upgrade was made.
-- Tiingo: reference-price coverage remains incomplete pending a paced rerun. Historical-depth entitlement for the full proposed panel has not been tested.
+- Tiingo: 11/20 symbols passed in the initial run; nine were rate-limited. The follow-up run was entirely rate-limited after quota exhaustion, so total universe coverage remains INCONCLUSIVE. Historical-depth entitlement for the full proposed panel has not been tested.
 Do not purchase or upgrade either provider until the exact required history, split-adjustment method, current API entitlements, personal-use licence and data-quality checks are reconciled. Do not paste API keys into chat or commit them.
 
 NEXT GATES
