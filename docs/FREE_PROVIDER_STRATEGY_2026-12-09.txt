@@ -24,8 +24,8 @@ Request budget for the frozen universe:
 
 IMPLEMENTATION
 --------------
-- scripts/validate_twelve_data_coverage.py: authenticated read-only coverage check for the frozen 19 ETF + BTC/USD panel. It prints row counts, actual first/last dates, duplicate/invalid counts, currency, exchange timezone, and adjustment semantics only. It does not print prices, raw payloads, or credentials and does not persist bars.
-- tests/test_twelve_data_coverage.py: offline tests for the frozen symbol set, split-adjustment request, BTC date windows, OHLC validation, duplicate detection, metadata-only output and credential-safe requests.
+- scripts/validate_twelve_data_coverage.py: authenticated read-only coverage check for the frozen 19 ETF + BTC/USD panel. It prints row counts, actual first/last dates, duplicate/invalid counts, currency, exchange timezone, and adjustment semantics only. It does not print prices, raw payloads, or credentials and does not persist bars. ETF requests are partitioned into 2007-12-01–2016-12-31 and 2017-01-01–latest windows; BTC remains split into two windows. Any individual response reaching 5,000 rows fails closed as potentially truncated. Crypto USD validation accepts explicit USD quote metadata (e.g. currency_quote = US Dollar), not a missing currency field by assumption.
+- tests/test_twelve_data_coverage.py: offline tests for the frozen symbol set, bounded history windows, split-adjustment request, BTC date windows, OHLC validation, duplicate detection, response-cap rejection, explicit crypto quote-currency validation, metadata-only output and credential-safe requests.
 - .github/workflows/twelve-data-coverage.yml: push runs offline tests only; manual dispatch runs authenticated coverage if TWELVE_DATA_API_KEY is configured.
 - The probe requests adjust=splits; total-return/dividend-adjusted close is a separate series and is not used for ATR/HH.
 
@@ -56,9 +56,9 @@ REMAINING GATES FOR TWELVE DATA
 -------------------------------
 1. User creates a free Twelve Data API key and stores it in GitHub Actions as TWELVE_DATA_API_KEY.
 2. Run Actions -> Twelve Data Basic historical coverage -> Run workflow.
-3. Verify 20/20 symbol history, actual first/last dates, common ETF start, latest-bar freshness, duplicate/malformed rows, and BTC continuity across the two windows.
-4. Reconcile split-adjusted OHLC on representative symbols with another independent source and known split events; do not infer adjustment correctness from the API parameter alone.
-5. Verify the 5000-row cap has not truncated the ETF period; if any ETF exceeds it, partition that symbol into date windows.
+3. Verify 20/20 symbol history, actual first/last dates, common ETF start, latest-bar freshness, duplicate/malformed rows, and BTC continuity across the two windows. The first authenticated run (2026-12-09 08:05:21 UTC; Actions run 48257155606) confirmed the key works but failed coverage: 18/19 ETFs passed; EEM returned exactly 5,000 rows with 1,494 duplicate dates and first valid date 2012-12-31; BTC/USD returned 3,391 valid OHLC rows from 2017-08-28 to 2026-12-09, but its metadata's equity-style currency field was null, so the USD gate failed. Other ETF rows were valid, USD-denominated and fresh through 2026-12-08, with no invalid or duplicate rows.
+4. The probe was corrected to partition ETF history into two bounded windows (2007-12-01–2016-12-31 and 2017-01-01–latest), reject any single response at the 5,000-row ceiling, and validate BTC's explicit quote-currency metadata instead of requiring the equity currency field. Offline tests passed 14/14 in run 48258107185. This is code/test validation only; no authenticated rerun has tested these corrections yet.
+5. Reconcile split-adjusted OHLC on representative symbols with another independent source and known split events; do not infer adjustment correctness from the API parameter alone.
 6. Compare sample daily OHLC/close values with a second source and, for current prices, IBKR where available.
 7. Confirm the current Basic plan's terms remain compatible with private internal research. No public display or redistribution.
 8. For an immutable research snapshot, download and retain the raw data only in a private/local location permitted by the provider's licence; do not put raw vendor data into this public repository or its public Actions artifacts.
@@ -70,7 +70,7 @@ Tiingo's official documentation says hourly request quotas reset every hour. The
 RESEARCH STATUS
 ---------------
 - Frozen universe: approved.
-- Twelve Data: free candidate, NOT yet authenticated or approved.
+- Twelve Data: authenticated API key confirmed; first history probe incomplete (18/19 ETFs plus BTC passed neither complete gate due to EEM duplicate/cap issue and BTC currency metadata mapping). Corrective partitioning and quote-currency checks are offline-tested 14/14; authenticated rerun pending. NOT approved.
 - Tiingo: current-price coverage inconclusive; historical depth (five-year Starter entitlement) is insufficient for the full panel.
 - EODHD: symbol coverage passes, history depth fails on current plan.
 - No raw market data downloaded or persisted.
