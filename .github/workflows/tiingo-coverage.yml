@@ -35,9 +35,11 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: |
           python scripts/validate_tiingo_coverage.py \
-            --symbol SPY --symbol IWM --symbol EFA --symbol EEM \
+            --symbol SPY --symbol IWM --symbol EFA --symbol VWO \
             --symbol QQQ --symbol VTV --symbol XLE \
             --symbol SHY --symbol IEF --symbol TLT --symbol TIP \
             --symbol AGG --symbol LQD --symbol HYG --symbol EMB \
             --symbol GLD --symbol DBC --symbol VNQ --symbol BIL \
-            --symbol BTCUSD
+            --symbol BTCUSD \
+            --start-date 2021-12-09 \
+            --include-history
