@@ -90,3 +90,12 @@ OFFICIAL SOURCES
 - Alpha Vantage free request limit: https://www.alphavantage.co/support/
 - Alpha Vantage daily history entitlement: https://www.alphavantage.co/documentation/
 - Yahoo Terms of Service: https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html
+
+
+REPLACEMENT-CANDIDATE DIAGNOSTIC — 2026-12-09
+---------------------------------------------
+EEM failed the corrected authenticated run with 1,615 duplicate dates. Do not deduplicate or silently replace it. VWO (Vanguard FTSE Emerging Markets ETF) is added as a diagnostic-only candidate because it represents broad emerging-markets equity and has a materially longer trading history than newer alternatives. It tracks a FTSE index rather than EEM's MSCI index, so it is a close asset-class proxy, not an identical benchmark.
+
+The coverage script now probes VWO in the same two bounded date windows as the ETF panel and reports it separately under replacement_candidate_results. VWO is deliberately excluded from ETF_SYMBOLS, the frozen 19-ETF common-start calculation, and the overall provider pass/fail gate. This adds two paced API requests (42 total, approximately 6 minutes at the existing 8.5-second interval), still well below the Basic daily request allowance.
+
+Decision gate: inspect VWO's actual first date, latest date, valid/invalid OHLC, duplicate dates, currency metadata and response-cap status. If clean, compare its split-adjusted OHLC against an independent source and review index/benchmark implications. Only then ask the user to approve replacing EEM with VWO in the research universe. No backtests or data persistence are authorized by this diagnostic.
