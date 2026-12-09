@@ -156,3 +156,18 @@ def test_main_reports_only_metadata_and_checks_common_start(monkeypatch, capsys)
     assert '"expected_etf_common_window_pass": true' in output
     assert '"all_symbols_have_valid_history": true' in output
     assert "private-token" not in output
+
+
+def test_missing_or_non_usd_currency_fails_symbol_coverage(monkeypatch):
+    monkeypatch.setattr(
+        probe,
+        "_get_json",
+        lambda params, token: {
+            "meta": {"currency": "EUR"},
+            "values": [_row("2026-12-08")],
+        },
+    )
+    result = probe.check_symbol("SPY", "private-token")
+    assert result["valid_ohlc_rows"] == 1
+    assert result["currency_pass"] is False
+    assert result["coverage_pass"] is False
