@@ -1,4 +1,4 @@
-"""Twelve Data Basic-plan coverage probe for the frozen 19-ETF + BTCUSD universe.
+"""Twelve Data Basic-plan coverage probe for the revised 19-ETF + BTCUSD universe.
 
 Only coverage metadata is printed. Raw market bars are never logged or persisted.
 The Basic plan is intended for personal/internal non-display use.
@@ -18,13 +18,13 @@ from urllib.request import Request, urlopen
 
 API_ROOT = "https://api.twelvedata.com"
 ETF_SYMBOLS = (
-    "SPY", "IWM", "EFA", "EEM", "QQQ", "VTV", "XLE",
+    "SPY", "IWM", "EFA", "VWO", "QQQ", "VTV", "XLE",
     "SHY", "IEF", "TLT", "TIP", "AGG", "LQD", "HYG", "EMB",
     "GLD", "DBC", "VNQ", "BIL",
 )
 BTC_SYMBOL = "BTC/USD"
 # Diagnostic only: do not add to the frozen universe unless separately approved.
-REPLACEMENT_CANDIDATES = ("VWO",)
+REPLACEMENT_CANDIDATES = ("IEMG",)
 ETF_START_DATE = "2007-12-01"
 # Keep each response below the provider's 5,000-record ceiling.
 ETF_WINDOWS = (
@@ -324,7 +324,8 @@ def main() -> int:
             "ETF and BTC histories are split into bounded windows to avoid silent 5,000-record truncation; any individual response at the cap fails closed.",
             "The Basic plan advertises 8 API credits/minute and 800/day; requests are paced at 8.5 seconds.",
             "Personal/internal non-display use only; do not publish raw provider data or expose it in a public app.",
-            "Replacement candidates are diagnostic only; they do not alter the frozen ETF universe or affect its pass/fail gate.",
+            "IEMG is a parallel emerging-markets proxy sensitivity only; it does not affect the 19-ETF coverage gate.",
+            "EEM is quarantined from the active panel because duplicate dates include conflicting OHLC; it is not repaired or deduplicated.",
             "A coverage pass does not validate cross-provider price accuracy, point-in-time universe survivorship, commercial licensing, or live execution quotes.",
         ],
     }
