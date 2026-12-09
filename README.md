@@ -648,3 +648,14 @@ Actions review on the preceding repository commit:
 Next execution: manually launch [Tiingo market-data coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/tiingo-coverage.yml) on main using Actions → Run workflow. It requests the 19 ETF histories from 2007-01-01 and checks BTC/USD separately, returning date bounds/counts without raw prices. The connected GitHub integration can inspect Actions and update repository files but does not expose workflow_dispatch; push-triggered runs intentionally skip authenticated steps and are not substitutes. Do not share the API key in chat. If the returned first valid dates do not support the agreed 2007-2008 window, preserve the per-symbol exceptions and then consider a separate controlled Twelve Data diagnostic on the non-EEM Master-20.
 
 Files modified: .github/workflows/twelve-data-coverage.yml, docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt, README.md. No API request, raw market-data retrieval/storage, provider approval, backtest, universe/strategy change, dependency lockfile change, or Render configuration change occurred. **[PENDIENTE: manually dispatch the authorized Tiingo workflow and inspect authenticated per-symbol OHLC date bounds from 2007-01-01; then determine whether any targeted Twelve Data diagnostic is needed.]**
+
+
+## RECON-20 R1 — user-launched Tiingo authenticated run — 2026-12-09
+
+The user reports manually starting the authorized Tiingo workflow after the prior checkpoint. The run has not yet been inspected in this session, so no completion status, authentication outcome, symbol coverage, or history-depth result is inferred. The diagnostic is intended to request the 19 active ETFs from 2007-01-01 and assess BTC/USD separately.
+
+The Twelve Data workflow's offline environment was corrected to install `pandas` alongside `pytest`. This addresses the earlier offline-test dependency failure only; it does not validate Twelve Data API authentication, historical coverage, duplicate integrity, corporate-action handling, or source eligibility. Twelve Data remains NOT APPROVED, and its known EEM conflicts remain a separate historical diagnostic finding; EEM is outside the active Master-20 panel.
+
+Next action: inspect the terminal result of the user-launched Tiingo run, then decide whether a bounded Twelve Data non-EEM diagnostic is still useful. Do not infer provider approval or start a backtest from dependency installation or a successful workflow start alone.
+
+No code, provider configuration, strategy, universe, data, dependencies, or Render configuration changed in this step. **[PENDIENTE: inspect the terminal authenticated Tiingo run and evaluate actual per-symbol coverage and data integrity.]**
