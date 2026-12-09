@@ -112,3 +112,18 @@ A code review found the common-start threshold was set to 2008-01-01, a non-trad
 EEM DUPLICATE OHLC IDENTITY DIAGNOSTIC — 2026-12-09
 ---------------------------------------------------
 The latest authenticated run (48294113835) confirms EEM's 1,615 excess duplicate rows occur in both date windows. The prior metadata-only report did not distinguish identical repeated OHLC bars from conflicting OHLC values on the same date. The next diagnostic adds aggregate counts only: distinct duplicate-date groups, excess rows whose OHLC tuple is identical within that date, and duplicate-date groups containing more than one distinct OHLC tuple. It must never print or persist raw prices. Both symbol-level and per-window summaries report these counts. The strict duplicate gate remains unchanged: any repeated date continues to fail coverage; this diagnostic does not authorize deduplication or acceptance.
+
+
+APPROVED EEM REPLACEMENT DECISION — 2026-12-09
+------------------------------------------------
+The user authorized removing EEM from the active research data panel. EEM is quarantined, not repaired: the authenticated run found 1,615 excess duplicate rows, including 604 duplicate-date groups with conflicting OHLC. No deduplication or arbitrary row selection is permitted.
+
+VWO replaces EEM in the active 19-ETF Twelve Data coverage panel. VWO is a broad emerging-markets proxy tracking FTSE rather than MSCI; its authenticated coverage diagnostic passed 4,784 valid OHLC rows, zero invalid/duplicate rows, USD metadata, and history from 2007-12-03 through 2026-12-08. This is coverage evidence only, not independent price validation or provider approval.
+
+IEMG is added as a parallel diagnostic proxy, not a twentieth active ETF. It tracks an MSCI emerging-markets IMI index, providing a second index-family construction for sensitivity analysis. Its actual inception/coverage is to be preserved; no synthetic prehistory is allowed.
+
+A prospective Phase 2E external-universe sensitivity protocol and runner now define three equal-EM-sleeve variants: (A) 11 unchanged external ETFs + VWO; (B) 11 unchanged + IEMG; (C) 11 unchanged + VWO and IEMG split equally within the original 1/12 emerging-markets sleeve. Each variant retains 95% invested / 5% cash. This avoids increasing the emerging-markets allocation merely because two proxies are present. The original frozen Phase 2E protocol and historical EEM result remain unchanged and are explicitly legacy evidence.
+
+The Phase 2 development allocation in portfolio_allocation.csv does not contain EEM, so it is not changed. The addendum does not alter S1-S4, Phase 2 targets, leave-one-out tests, S0/CASH-ONLY, or bootstrap samples.
+
+Remaining gates before any backtest or provider approval: independently reconcile split-adjusted VWO and IEMG OHLC against a second source; inspect split events; verify current data licensing; then obtain clean authenticated coverage for IEMG. Twelve Data Basic remains NOT APPROVED. No backtest, raw-data persistence, or production snapshot is authorized.
