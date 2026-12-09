@@ -7,7 +7,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -137,6 +137,21 @@ def _crypto_price_record(quote: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
+def _year_windows(start_date: str, end_date: str) -> list[tuple[str, str]]:
+    """Partition long daily requests into non-overlapping calendar-year windows."""
+    start = date.fromisoformat(start_date)
+    end = date.fromisoformat(end_date)
+    if end < start:
+        raise ValueError("end_date must be on or after start_date")
+    windows: list[tuple[str, str]] = []
+    cursor = start
+    while cursor <= end:
+        window_end = min(date(cursor.year, 12, 31), end)
+        windows.append((cursor.isoformat(), window_end.isoformat()))
+        cursor = window_end + timedelta(days=1)
+    return windows
+
+
 def check_equity(ticker: str, token: str, start_date: str, include_history: bool = False) -> dict[str, Any]:
     result: dict[str, Any] = {"symbol": ticker, "asset_type": "US equity/ETF"}
     try:
@@ -211,20 +226,61 @@ def check_crypto(pair: str, token: str, start_date: str, include_history: bool =
 
     if include_history:
         try:
-            hist_query = urlencode({
-                "tickers": pair,
-                "startDate": start_date,
-                "resampleFreq": "1day",
-            })
-            history = _get_json(f"/tiingo/crypto/prices?{hist_query}", token)
-            history_record = _first_record(history)
-            crypto_history = history_record.get("priceData") if isinstance(history_record, dict) else None
-            rows = _valid_ohlc_rows(crypto_history)
-            first_date, last_date = _valid_ohlc_date_bounds(crypto_history)
-            result["valid_daily_ohlc_rows"] = rows
-            result["first_valid_daily_date"] = first_date
+            # Tiingo's Crypto Prices endpoint accepts startDate/endDate. Request
+            # one calendar year at a time so a long response cannot silently
+            # stop at an endpoint/plan response-size boundary.
+            history_end = datetime.now(timezone.utc).date().isoformat()
+            windows = _year_windows(start_date, history_end)
+            all_dates: list[str] = []
+            date_ohlc: dict[str, tuple[float, float, float, float]] = {}
+            duplicate_dates: set[str] = set()
+            conflicting_dates: set[str] = set()
+            for window_start, window_end in windows:
+                hist_query = urlencode({
+                    "tickers": pair,
+                    "startDate": window_start,
+                    "endDate": window_end,
+                    "resampleFreq": "1day",
+                })
+                history = _get_json(f"/tiingo/crypto/prices?{hist_query}", token)
+                history_record = _first_record(history)
+                crypto_history = history_record.get("priceData") if isinstance(history_record, dict) else None
+                rows = crypto_history if isinstance(crypto_history, list) else [crypto_history] if isinstance(crypto_history, dict) else []
+                for row in rows:
+                    if not isinstance(row, dict):
+                        continue
+                    try:
+                        values = tuple(float(row[k]) for k in ("open", "high", "low", "close"))
+                        o, h, l, c = values
+                        if not (all(v > 0 for v in values) and h >= max(o, l, c) and l <= min(o, h, c)):
+                            continue
+                        raw_date = row.get("date")
+                        if not isinstance(raw_date, str):
+                            continue
+                        day = datetime.fromisoformat(raw_date.replace("Z", "+00:00")).date().isoformat()
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    if day in date_ohlc:
+                        duplicate_dates.add(day)
+                        if date_ohlc[day] != values:
+                            conflicting_dates.add(day)
+                    else:
+                        date_ohlc[day] = values
+                    all_dates.append(day)
+
+            unique_dates = sorted(date_ohlc)
+            last_date = unique_dates[-1] if unique_dates else None
+            freshness_cutoff = (datetime.now(timezone.utc).date() - timedelta(days=2)).isoformat()
+            result["valid_daily_ohlc_rows"] = len(all_dates)
+            result["unique_daily_dates"] = len(unique_dates)
+            result["duplicate_date_groups"] = len(duplicate_dates)
+            result["conflicting_duplicate_date_groups"] = len(conflicting_dates)
+            result["history_chunks_requested"] = len(windows)
+            result["history_requested_end_date"] = history_end
+            result["first_valid_daily_date"] = unique_dates[0] if unique_dates else None
             result["last_valid_daily_date"] = last_date
-            result["history_status"] = "available" if rows else "no_history_in_requested_window"
+            result["history_freshness_pass"] = bool(last_date and last_date >= freshness_cutoff)
+            result["history_status"] = "available" if unique_dates else "no_history_in_requested_window"
         except Exception as exc:
             result["valid_daily_ohlc_rows"] = 0
             result["history_status"] = "unavailable"
@@ -277,12 +333,12 @@ def main() -> int:
         "all_passed": bool(results) and all(row.get("coverage_pass") for row in results),
         "notes": [
             "REST current-price coverage probe only; WebSocket delivery/latency soak test remains separate.",
-            "The diagnostic requests history from the specified start date and reports first/last valid dates; provider entitlement may still cap the returned history.",
+            "ETF history is requested from the specified start date; BTC/USD history is partitioned into calendar-year windows with explicit end dates. Date bounds and duplicate diagnostics are informational, not R1 approval.",
             "Historical OHLC requests are disabled by default; pass --include-history only when explicitly needed.",
             "Current reference-price availability gates symbol coverage; history length is informational and never a minimum eligibility requirement.",
             "Newly listed assets are reported with the history actually returned; 52-week indicators remain unavailable until sufficient observations exist.",
             "Crypto Top-of-Book is intentionally not queried; Crypto Prices is used for BTC reference/last price.",
-            "Crypto diagnostics report response and priceData shapes/field names only; credentials and raw exchange payloads are never printed.",
+            "Crypto daily history is requested in non-overlapping calendar-year windows with explicit startDate/endDate to expose response caps; raw bars are never printed or persisted.",
             "This probe does not authorize trading or validate executable prices.",
         ],
     }
