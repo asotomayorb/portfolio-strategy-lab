@@ -284,3 +284,39 @@ def test_common_window_accepts_first_trading_day_of_2008(monkeypatch, capsys):
     output = capsys.readouterr().out
     assert '"etf_common_start": "2008-01-02"' in output
     assert '"expected_etf_common_window_pass": true' in output
+
+
+
+def test_duplicate_ohlc_diagnostics_distinguish_identical_and_conflicting_rows():
+    rows = [
+        _row("2026-12-08", open_=100, high=105, low=98, close=102),
+        _row("2026-12-08", open_=100, high=105, low=98, close=102),
+        _row("2026-12-07", open_=100, high=105, low=98, close=102),
+        _row("2026-12-07", open_=100, high=106, low=98, close=102),
+        _row("2026-12-07", open_=100, high=105, low=98, close=102),
+    ]
+    result = probe._duplicate_ohlc_diagnostics(probe._valid_ohlc_rows(rows))
+    assert result == {
+        "duplicate_date_groups": 2,
+        "identical_duplicate_excess_rows": 1,
+        "conflicting_duplicate_date_groups": 1,
+    }
+
+
+def test_symbol_and_window_summaries_report_duplicate_identity_without_prices():
+    rows = [
+        _row("2026-12-08", open_=100, high=105, low=98, close=102),
+        _row("2026-12-08", open_=100, high=105, low=98, close=102),
+        _row("2026-12-07", open_=100, high=106, low=98, close=102),
+        _row("2026-12-07", open_=100, high=105, low=98, close=102),
+    ]
+    window = probe._summarize_window(rows, "2026-12-01", "2026-12-31")
+    symbol = probe._summarize_symbol(
+        "EEM", rows, {"currency": "USD"}, "2026-12-01", "2026-12-31", 1
+    )
+    for result in (window, symbol):
+        assert result["duplicate_dates"] == 2
+        assert result["duplicate_date_groups"] == 2
+        assert result["identical_duplicate_excess_rows"] == 1
+        assert result["conflicting_duplicate_date_groups"] == 1
+        assert not any(key in result for key in ("open", "high", "low", "close"))
