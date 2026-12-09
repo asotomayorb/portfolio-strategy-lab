@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test runner
-        run: python -m pip install pytest
+        run: python -m pip install pytest pandas
       - name: Run offline validation tests
         run: pytest -q tests/test_twelve_data_coverage.py
 
