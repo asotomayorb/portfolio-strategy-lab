@@ -136,8 +136,11 @@ def test_duplicate_dates_fail_symbol_coverage(monkeypatch):
         probe,
         "_get_json",
         lambda params, token: {
-            "meta": {},
-            "values": [_row("2026-12-08"), _row("2026-12-08")],
+            "meta": {"currency": "USD"},
+            "values": (
+                [_row("2026-12-08"), _row("2026-12-08")]
+                if "end_date" in params else []
+            ),
         },
     )
     result = probe.check_symbol("SPY", "private-token")
@@ -203,7 +206,7 @@ def test_missing_or_non_usd_currency_fails_symbol_coverage(monkeypatch):
         "_get_json",
         lambda params, token: {
             "meta": {"currency": "EUR"},
-            "values": [_row("2026-12-08")],
+            "values": [_row("2008-01-02")] if "end_date" in params else [],
         },
     )
     result = probe.check_symbol("SPY", "private-token")
