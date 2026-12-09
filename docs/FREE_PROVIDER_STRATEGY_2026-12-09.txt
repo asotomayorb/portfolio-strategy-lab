@@ -17,9 +17,9 @@ Twelve Data Basic is the strongest currently documented no-payment candidate for
 - A free API key is required; it must be stored as the GitHub Actions secret TWELVE_DATA_API_KEY, never pasted into chat or committed.
 
 Request budget for the frozen universe:
-- 19 ETF symbols: one daily-history request each from 2007-12-01.
+- 19 ETF symbols: two daily-history windows each (2007-12-01 to 2016-12-31 and 2017-01-01 onward).
 - BTC/USD: two date windows (2010-01-01 to 2018-12-31 and 2019-01-01 onward) because of the 5,000-record response cap.
-- Total expected: 21 requests per complete coverage run, paced at 8.5 seconds to stay below the 8-credit/minute Basic allowance. This is far below the 800-credit daily cap.
+- Total expected: 40 requests per complete coverage run, paced at 8.5 seconds to stay below the 8-credit/minute Basic allowance. Approximate request pacing is 5.7 minutes, far below the 800-credit daily cap. Any individual response returning 5,000 rows fails closed.
 - The ETF common start is calculated from actual returned first dates; no synthetic pre-inception bars are permitted. The expected common start is around December 2007, subject to the authenticated result.
 
 IMPLEMENTATION
