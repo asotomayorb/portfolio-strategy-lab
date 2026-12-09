@@ -349,3 +349,19 @@ The user manually launched both authenticated provider workflows after the Tiing
 **Provider status:** Tiingo is validated for current REST reference prices for this frozen 20-symbol universe, but is not the historical research source. Twelve Data Basic remains the leading no-payment candidate for long daily history, but is unvalidated until its authenticated 20-symbol run reports actual first/last dates, freshness, duplicates, valid OHLC, USD metadata, and the common ETF start. Do not start cross-asset backtests or approve either provider for broader app use yet. After Twelve Data passes, reconcile split-adjusted OHLC against an independent source and preserve an immutable private snapshot under the provider's licence.
 
 Files changed in this step: `README.md` only. No workflow, research logic, dependencies, or Render configuration changed. Status: **[PENDIENTE: configure TWELVE_DATA_API_KEY and complete authenticated Twelve Data historical coverage]**.
+
+## Twelve Data first authenticated history probe and correction — 2026-12-09
+
+The first authenticated Twelve Data Basic run [48257155606](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48257155606) confirmed that the `TWELVE_DATA_API_KEY` secret is available and API requests execute. The run failed the coverage gate, not authentication:
+- 18/19 ETFs passed. EEM returned exactly 5,000 rows with 1,494 duplicate dates and first valid date 2012-12-31; this response is treated as potentially truncated and is not accepted.
+- BTC/USD returned 3,391 valid OHLC rows from 2017-08-28 through 2026-12-09, with no invalid or duplicate rows. Its equity-style `currency` metadata field was null, so the original USD gate failed; no currency is inferred from the pair name alone.
+- The other 18 ETF history responses were USD-denominated, had valid OHLC, no duplicate dates, and latest bars dated 2026-12-08 (one calendar day old).
+
+Corrective changes were made without changing the frozen universe or study definitions:
+- `scripts/validate_twelve_data_coverage.py`: split each ETF history request into 2007-12-01–2016-12-31 and 2017-01-01–latest windows; reject any individual response at the 5,000-row ceiling; recognize BTC/USD only when explicit quote-currency metadata confirms USD.
+- `tests/test_twelve_data_coverage.py`: added tests for bounded windows, response-cap rejection and explicit crypto quote currency. Offline suite passed 14/14 in run [48258107185](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48258107185). The authenticated job was skipped because this was a push-triggered run.
+- `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`: records the observed failure, corrective gates and revised request budget (40 paced requests per authenticated run).
+
+**Next action:** manually rerun [Twelve Data Basic historical coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/twelve-data-coverage.yml) on the corrected main branch. Confirm 20/20 pass, common ETF start, freshness, zero duplicates/invalid rows, explicit BTC/USD quote currency and no response at the 5,000-row cap. If EEM still reports duplicates after partitioning, investigate provider data quality; do not deduplicate silently. Then reconcile split-adjusted OHLC against an independent source and known split events before acquiring an immutable private snapshot. No raw bars were downloaded or persisted, no backtests were run, and no provider is approved yet.
+
+Files changed in this step: `scripts/validate_twelve_data_coverage.py`, `tests/test_twelve_data_coverage.py`, `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`, and `README.md`. No dependencies, strategy logic, or Render configuration changed. Status: **[PENDIENTE: authenticated rerun of the corrected Twelve Data probe and independent OHLC reconciliation]**.
