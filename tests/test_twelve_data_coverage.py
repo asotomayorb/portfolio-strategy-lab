@@ -213,3 +213,36 @@ def test_missing_or_non_usd_currency_fails_symbol_coverage(monkeypatch):
     assert result["valid_ohlc_rows"] == 1
     assert result["currency_pass"] is False
     assert result["coverage_pass"] is False
+
+
+
+def test_replacement_candidate_is_diagnostic_not_part_of_frozen_universe():
+    assert probe.REPLACEMENT_CANDIDATES == ("VWO",)
+    assert "VWO" not in probe.ETF_SYMBOLS
+    assert len(probe.ETF_SYMBOLS) == 19
+
+
+def test_main_reports_replacement_candidate_separately(monkeypatch, capsys):
+    monkeypatch.setenv("TWELVE_DATA_API_KEY", "private-token")
+    monkeypatch.setattr(sys, "argv", ["probe"])
+    latest = date.today().isoformat()
+    calls = []
+
+    def fake_check(symbol, token, start_date):
+        calls.append(symbol)
+        first = "2010-07-18" if symbol == probe.BTC_SYMBOL else "2007-12-19"
+        return {
+            "symbol": symbol,
+            "first_valid_date": first,
+            "latest_bar_date": latest,
+            "latest_bar_age_calendar_days": 0,
+            "coverage_pass": True,
+        }
+
+    monkeypatch.setattr(probe, "check_symbol", fake_check)
+    assert probe.main() == 0
+    output = capsys.readouterr().out
+    assert calls.count("VWO") == 1
+    assert '"replacement_candidate_results"' in output
+    assert '"all_symbols_have_valid_history": true' in output
+    assert "private-token" not in output
