@@ -458,3 +458,20 @@ The new tests verify classification of identical versus conflicting OHLC duplica
 Next required action: manually launch [Twelve Data Basic historical coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/twelve-data-coverage.yml) from GitHub Actions → Run workflow on the latest main branch. The connected GitHub integration can inspect Actions but cannot dispatch this manual workflow. After completion, inspect EEM's whole-symbol and per-window counts for identical-OHLC excess rows versus conflicting duplicate-date groups. Regardless of the outcome, keep EEM rejected until a documented provider-data policy and independent OHLC reconciliation are complete. VWO remains diagnostic-only.
 
 Files modified in this step: `README.md` only. No strategy, provider settings, dependencies, Render configuration, or production data changed. **[PENDIENTE: authenticated Twelve Data duplicate-identity run and independent OHLC/licensing reconciliation.]**
+
+
+## Twelve Data duplicate-identity authenticated result — 2026-12-09 (run 48298133435)
+
+The manual authenticated workflow [run 48298133435](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48298133435) completed with failure in the strict history-validation step. Authentication and API access succeeded; the offline validator suite passed **20/20** in 0.17 seconds. The failure is a data-quality gate, not a missing-secret or test failure.
+
+The new duplicate-identity diagnostics establish that EEM contains BOTH exact repeated OHLC rows and conflicting OHLC values on repeated dates:
+- Whole symbol: 6,379 valid OHLC rows, 1,615 excess duplicate rows across 1,615 duplicate-date groups; **1,011 identical-OHLC excess rows** and **604 conflicting duplicate-date groups**.
+- 2007-12-01 to 2016-12-31: 3,052 rows; 785 duplicate-date groups, 504 identical-OHLC excess rows, 281 conflicting groups.
+- 2017-01-01 onward: 3,327 rows; 830 duplicate-date groups, 507 identical-OHLC excess rows, 323 conflicting groups.
+- EEM has zero invalid OHLC rows, USD metadata, first date 2008-01-02 and latest bar 2026-12-08. Its coverage gate correctly remains false because of duplicate dates.
+
+This resolves the identity question: the duplicates are not merely harmless exact copies. **604 date groups have conflicting OHLC values**. Do not deduplicate either class, select one conflicting row, or weaken the strict gate. EEM remains rejected and the frozen 19-ETF universe remains unchanged.
+
+The common ETF start gate passes at 2008-01-02. The diagnostic VWO candidate again passes its coverage checks (4,784 valid rows, zero invalid or duplicate rows, first date 2007-12-03, latest 2026-12-08), but remains a non-equivalent FTSE-index proxy, not an approved replacement. Twelve Data Basic remains NOT APPROVED pending independent OHLC/split reconciliation and licensing review. No backtests or production snapshots are authorized.
+
+Files changed in this step: `README.md` only. No code, tests, strategy, universe, dependencies, or Render configuration changed. **[PENDIENTE: investigate why Twelve Data returns conflicting EEM OHLC values on duplicate dates; independently reconcile EEM/VWO against a separate source and verify licensing before any provider or universe decision.]**
