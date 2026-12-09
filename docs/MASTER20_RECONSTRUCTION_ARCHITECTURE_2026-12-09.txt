@@ -1,0 +1,165 @@
+PORTFOLIO STRATEGY LAB — MASTER-20 RECONSTRUCTION ARCHITECTURE
+Date: 2026-12-09
+Status: [PENDIENTE: data, licensing and protocol implementation gates; no backtests authorized]
+Protocol ID: RECON-20-2026-12-09
+
+1. PURPOSE AND GOVERNANCE
+-------------------------
+This document establishes a NEW prospective research architecture that represents the complete 20-asset coverage universe systematically across research stages. It does not retroactively alter, repair, or relabel historical Phase 1, Phase 1B, Phase 2, Phase 2E, Phase 2F, Phase 2G or Phase 2H protocols, code, data, outputs, or conclusions.
+
+Three evidence layers must remain visibly separate in every report:
+L0 — HISTORICAL / LEGACY: existing frozen runs and reports, including known limitations. Preserve byte-for-byte where practicable; do not silently substitute tickers or data.
+L1 — INTEGRITY RE-RUNS: reruns solely to validate corrected data plumbing, calendars, price conventions, or implementation. Label each correction and retain the original output. A rerun is not automatically a new strategy experiment.
+L2 — RECON-20 PROSPECTIVE RESEARCH: new pre-registered tests under this architecture. Use new protocol IDs, output paths and workflow names. Never merge L2 results into legacy summaries as though they were historical results.
+
+No strategy, allocation, proxy, parameter, price convention, date window, benchmark or eligibility rule may be selected after inspecting its performance. Any amendment after result access requires a dated protocol version, rationale, and a clean untouched evaluation sample.
+
+2. MASTER COVERAGE UNIVERSE — 20 ASSETS
+---------------------------------------
+The current coverage panel is 19 ETFs plus BTC/USD:
+
+SPY, IWM, EFA, VWO, QQQ, VTV, XLE, SHY, IEF, TLT, TIP, AGG, LQD, HYG, EMB, GLD, DBC, VNQ, BIL, BTC/USD.
+
+Asset classification (primary research role; categories can overlap):
+- US broad equity: SPY.
+- US small-cap equity: IWM.
+- US growth / technology-tilted equity: QQQ.
+- US value equity: VTV.
+- US sector equity: XLE.
+- Developed ex-US equity: EFA.
+- Emerging-markets equity: VWO.
+- US Treasury duration ladder: SHY (short), IEF (intermediate), TLT (long).
+- US inflation-protected sovereign bonds: TIP.
+- US aggregate investment-grade bonds: AGG.
+- US investment-grade corporate credit: LQD.
+- US high-yield corporate credit: HYG.
+- Emerging-markets sovereign debt: EMB.
+- Gold: GLD.
+- Broad commodities: DBC.
+- Listed real estate / REITs: VNQ.
+- US Treasury bills / cash-like ETF: BIL.
+- Cryptoasset: BTC/USD.
+
+This is a coverage/research universe, not a recommended portfolio and not an instruction to hold all 20. The user's Phase 2 target allocation remains a separate, explicitly defined portfolio experiment. Do not infer eligibility or target weights from inclusion in this master list.
+
+EEM is excluded and quarantined because authenticated provider diagnostics found conflicting duplicate-date OHLC groups. VWO occupies the current ETF panel slot as a provisional broad EM proxy; it is not identical to EEM's MSCI benchmark. IEMG is a separate diagnostic proxy for the Phase 2E EM sensitivity, not a 21st master asset and not part of the active 19-ETF panel unless a later protocol explicitly says otherwise. The frozen EEM-based external result remains legacy evidence with its data limitation.
+
+3. UNIVERSE TIERS
+-----------------
+Tier A — COMPARABLE CORE:
+A pre-registered subset of assets with sufficient valid common history, compatible trading calendars, common currency and identical price convention for a specific test. Membership is determined only by data-quality and eligibility rules fixed before results are viewed. Do not assume all 20 qualify for every historical window.
+
+Tier B — MASTER-20 EXTENDED:
+All 20 assets represented in the coverage matrix and asset-class analysis. Use for eligibility maps, individual-asset diagnostics, class-level comparisons and breadth/generalization sensitivity. Where common-history constraints prevent a fair simultaneous comparison, report per-asset effective dates and use explicitly separated panels rather than synthetic fills.
+
+Tier C — ASSET-CLASS PANELS:
+Equity (subdivide US broad/small/growth/value/sector, developed ex-US and EM), sovereign/fixed income (duration, inflation-linked, aggregate, corporate credit and EM debt), real assets (gold, broad commodities, listed real estate), cash-like bills, and crypto. Class comparisons must disclose that the available ETF proxies differ in risk, fees, index construction and inception dates. BTC remains its own 24/7 panel.
+
+4. PARTICIPATION MATRIX BY RESEARCH STAGE
+-----------------------------------------
+Historical Phase 1 and Phase 1B:
+- Remain CLOSED and unchanged. Their original universes, dates, definitions, code and conclusions remain L0 legacy evidence.
+- Do not insert Master-20 assets into old runs or claim those phases tested the full 20.
+
+RECON-20 / Stage R1 — Coverage and data eligibility:
+- Represent all 20 individually.
+- Record provider, instrument metadata, currency, timezone/calendar, inception/first valid date, last valid date, missing sessions, duplicates, malformed OHLC, response truncation, adjustment convention, corporate actions and licence status.
+- No performance ranking or strategy selection in this stage.
+
+RECON-20 / Stage R2 — Cross-asset descriptive baselines:
+- Include all eligible Master-20 assets, with per-asset start/end and effective sample.
+- Report buy-and-hold and cash/T-bill reference series as descriptive baselines only; distinguish price return from total return.
+- Compare assets both individually and within asset-class panels. Do not force a single common start if that discards material history without also reporting the resulting coverage trade-off.
+- Use fixed ex-ante weighting rules for any basket (equal-weight within defined panel or another pre-registered rule). Do not optimize weights from observed returns.
+
+RECON-20 / Stage R3 — Strategy-family comparison:
+- Preserve the old Phase 1 result as legacy.
+- Conduct a new comparison on Tier A and separately on Tier B/class panels where data support it.
+- Apply the same strategy definitions, execution assumptions, rebalancing schedule, cost model and calendar within each fair comparison panel.
+- Report results by asset and class as well as portfolio aggregates. A strategy that works only in one class must not be described as a universal winner.
+- Pre-register walk-forward, regime, turnover, cost, drawdown and uncertainty analyses before execution.
+
+RECON-20 / Stage R4 — Robustness and generalization:
+- Use Master-20 leave-one-asset-out and leave-one-class-out tests as distinct analyses.
+- Run class-balanced and asset-balanced sensitivity designs to expose concentration effects; weights must be fixed before results.
+- Keep external universes and holdouts distinct from development assets. The reserved holdout is never used for strategy, parameter, feature, threshold or weight selection.
+- Existing Phase 2E external/holdout design remains frozen legacy. Any new Master-20 generalization test gets a new protocol and genuinely untouched holdout assets or periods.
+
+Phase 2 user-specific S1-S4:
+- Keep the existing portfolio_allocation.csv, S1-S4 definitions, cash rules, D3 mechanics and benchmark definitions separate from Master-20 broad-market research.
+- Do not automatically add the other Master-20 assets to the user's target portfolio or rewrite allocation weights.
+- If a future approved study tests alternative eligible asset sets for S1-S4, register it as a separate sensitivity with fixed inclusion rules and no reuse of a holdout for tuning.
+
+Phase 2E EM proxy sensitivity:
+- Remains its own prospective addendum: 11 unchanged external ETFs + VWO, + IEMG, or both with the same 1/12 EM sleeve.
+- EEM remains quarantined. IEMG remains a sensitivity proxy, not a Master-20 addition.
+- No execution until the specific OHLC, split and licensing gates in its protocol pass.
+
+Phase 3:
+- Remains blocked until the relevant research gates are complete and a strategy/rule set is explicitly selected and frozen. Master-20 coverage alone does not authorize implementation or trading.
+
+5. BTC/USD NON-COMPARABILITY CONTROLS
+-------------------------------------
+BTC trades continuously, unlike exchange-traded funds. Keep it in the Master-20 coverage universe but report it separately in calendar-sensitive comparisons.
+- Preserve native 24/7 timestamps and explicitly define the daily close convention/timezone.
+- For ETF-vs-BTC portfolio simulations, pre-register the rebalance/execution timestamp and the treatment of weekends/holidays. Do not forward-fill ETF prices into crypto weekends as if executable prices existed.
+- Use a common investable decision schedule only when explicitly justified; otherwise report a separate BTC panel and a calendar-aligned sensitivity.
+- Do not fabricate BTC pre-inception history or infer unavailable history from proxies.
+- Report volatility, drawdown, tail-risk and sample-length differences; do not let BTC's higher volatility or longer weekly trading calendar silently dominate pooled statistics.
+
+6. PRICE, RETURN AND CORPORATE-ACTION CONVENTIONS
+-------------------------------------------------
+- State whether each series is split-adjusted price, dividend-adjusted/total-return, or unadjusted. Never mix conventions inside a comparison without an explicit sensitivity.
+- Split-adjusted, dividend-unadjusted OHLC can support price-action/ATR work only after independent validation; it is not a total-return series.
+- Reconcile split events and overlapping OHLC observations against an independent source before any strategy backtest using a new provider series.
+- Do not silently deduplicate, choose among conflicting rows, interpolate missing OHLC, synthesize pre-inception data, or treat stale carried prices as executable prices.
+- Keep raw vendor data private and within licence terms. Public artifacts should contain only permitted summaries/derived metrics.
+
+7. HOLDOUT, LEAKAGE AND STATISTICAL RULES
+-----------------------------------------
+- Split development, validation/walk-forward and final holdout before any performance inspection.
+- Holdout assets and periods must not influence feature design, universe selection, parameter choice, asset weights, thresholds or narrative selection.
+- Use chronological folds; never random-shuffle time series.
+- Report all registered candidates, including failures and negative outcomes. Do not cherry-pick the best class, asset, fold or market regime.
+- Use a fixed seed and pre-registered bootstrap method/sample definition. Bootstrap only the designated development sample unless a separate untouched uncertainty protocol is registered.
+- Adjust interpretation for multiple candidates and overlapping observations; do not treat repeated variants as independent evidence.
+- No universal winner from a single metric, period, asset or class.
+
+8. DATA AND LICENSING GATES — REQUIRED BEFORE ANY BACKTEST
+---------------------------------------------------------
+For each instrument and source:
+1. Confirm symbol mapping, instrument type, currency, timezone, exchange calendar and genuine inception.
+2. Validate OHLC ordering, positivity, duplicate dates and missing-session diagnostics; reject unresolved conflicts.
+3. Detect response caps/truncation and verify complete pagination/window coverage.
+4. Reconcile split adjustments and representative corporate actions with an independent source on overlapping dates.
+5. Define dividend/total-return treatment and ensure consistent price convention.
+6. Verify licence permits the intended internal research, retention, derived outputs and any redistribution.
+7. Freeze the exact source, retrieval timestamp, data fingerprint, transformations and validation report.
+8. Confirm offline tests and workflow integrity before accepting artifacts.
+
+Current provider status: Twelve Data Basic remains NOT APPROVED. VWO's prior coverage metadata pass is not independent price validation or licence approval. IEMG authenticated coverage and independent reconciliation remain pending. Do not start Master-20 or EM-proxy backtests, persist a production snapshot, or weaken any gate until all relevant checks pass and the user explicitly authorizes execution.
+
+9. REQUIRED REPORTING
+---------------------
+Every new study report must include:
+- protocol ID/version, commit, run ID and data fingerprint;
+- exact tickers and tier/panel membership;
+- first/last valid dates, effective sample and exclusions for every asset;
+- asset-class mapping and portfolio weights, including cash;
+- price/return convention, calendar, timezone and execution assumptions;
+- costs, turnover and missing-data treatment;
+- all registered metrics, fold/regime results and uncertainty intervals;
+- deviations, failed gates and limitations;
+- explicit statement whether results are descriptive, exploratory or eligible for a decision gate.
+
+10. CURRENT NEXT ACTIONS
+------------------------
+1. Finish validation of the pending offline test run for the 2026-12-09 VWO/IEMG change.
+2. Obtain authenticated IEMG coverage; retain EEM quarantine and VWO provisional status.
+3. Independently reconcile VWO and IEMG split-adjusted OHLC and representative split events.
+4. Verify data-provider licensing for internal research and artifact retention.
+5. Build a Master-20 coverage/eligibility matrix and offline tests only after the source/metadata design is reviewed.
+6. Freeze the R1 data protocol and its tests before any new data retrieval beyond authorized diagnostics.
+7. Request explicit user approval after all gates pass before executing any RECON-20 backtest.
+
+No backtest, production snapshot, provider approval, Phase 1/1B/2 protocol amendment, Phase 2 allocation change, or Render configuration change is authorized by this architecture approval alone.
