@@ -389,3 +389,16 @@ Corrected authenticated workflow [run 18](https://github.com/asotomayorb/portfol
 **Decision:** Twelve Data Basic is **NOT APPROVED** for this study. Do not backtest, persist a production snapshot, or weaken the duplicate/common-window gates to force a pass. Next investigate EEM's duplicate dates and the common-start criterion independently, preserving the raw provider response only in a private, licence-compliant diagnostic environment if permitted. Then reconcile split-adjusted OHLC against an independent source, verify licensing, and confirm a reproducible clean history before any provider approval.
 
 Files changed in this step: `README.md` only. No validator, tests, strategy, dependencies, or Render configuration changed. Status: **[PENDIENTE: diagnose EEM duplicate dates and ETF common-window failure; independently reconcile OHLC and licensing before provider approval]**.
+
+
+## EEM replacement candidate diagnostic — 2026-12-09
+
+EEM's 1,615 duplicate-date failure remains unresolved; the frozen 19-ETF universe has NOT been changed. Added VWO (Vanguard FTSE Emerging Markets ETF) as a diagnostic-only replacement candidate. VWO provides broad emerging-markets equity exposure but tracks a FTSE index rather than EEM's MSCI index, so it is a proxy rather than an identical benchmark.
+
+Implementation: `scripts/validate_twelve_data_coverage.py` now probes VWO using the same two bounded history windows and reports it separately as `replacement_candidate_results`. VWO is excluded from `ETF_SYMBOLS`, the frozen common-start calculation and the provider pass/fail gate. The additional two requests bring the full diagnostic run to 42 paced requests (~6 minutes); no authenticated VWO request has yet been made.
+
+Validation: push workflow run [48262310204](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48262310204) passed **16/16 offline tests**. Authenticated coverage was skipped because this was a push-triggered run. No live VWO data, raw bars, or replacement approval are inferred.
+
+Files changed: `scripts/validate_twelve_data_coverage.py`, `tests/test_twelve_data_coverage.py`, `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`, and `README.md`. No strategy, backtests, dependencies, or Render configuration changed.
+
+Next action: manually run [Twelve Data Basic historical coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/twelve-data-coverage.yml) to test VWO. Evaluate its actual history start, freshness, OHLC validity, duplicate dates, USD metadata and response-cap status. If clean, independently reconcile OHLC and confirm licensing before asking the user to approve replacing EEM. **[PENDIENTE: authenticated VWO candidate coverage and independent reconciliation; EEM remains frozen and unresolved.]**
