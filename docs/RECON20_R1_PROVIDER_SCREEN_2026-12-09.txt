@@ -285,3 +285,12 @@ Execution decision:
 - Do not implement an R1 data-ingestion client or retrieve market data until Tiingo licence/entitlement and symbol-level coverage are confirmed. Do not move to backtests.
 
 No account connection, API key, credentials, market data, raw OHLC or derived metrics were requested, retrieved or stored. No subscription, code, dependency, universe, strategy or Render change occurred.
+
+
+12. USER CLARIFICATION — PRIVATE RESEARCH AND EXISTING TIINGO SECRET — 2026-12-09
+--------------------------------------------------------------------------------
+The user clarified that RECON-20 data and outputs at this stage will not be published or redistributed. This makes Tiingo's personal/internal-use licence potentially compatible with the intended private research, provided its storage, retention, and no-sharing restrictions are followed. The public repository may contain code and metadata-only governance/coverage diagnostics, but must not contain raw licensed bars, credentials, vendor payloads, or private derived outputs.
+
+The repository already contains a Tiingo Actions workflow that reads the secret TIINGO_API_KEY. The connected repository interface cannot reveal whether that secret is configured or read its value. The workflow's explicit secret check will determine availability when manually launched.
+
+The workflow symbol list was aligned to the current Master-20: VWO replaces EEM; BTC/USD remains a separate crypto instrument. The probe is configured to request daily history from 2021-12-09 in addition to its reference-price entitlement checks. This is only a bounded endpoint/coverage diagnostic: it does not establish complete daily-session coverage, adjustment correctness, split reconciliation, or R1 eligibility. No authenticated request has been launched and no market data has been retrieved in this update. Explicit user authorization is still required before dispatch.
