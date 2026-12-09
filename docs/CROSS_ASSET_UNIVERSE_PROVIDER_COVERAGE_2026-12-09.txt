@@ -1,0 +1,47 @@
+CROSS-ASSET UNIVERSE — PROVIDER COVERAGE GATE
+================================================
+Date: 2026-12-09
+Universe status: FROZEN by explicit user approval on 2026-12-09.
+This report does not approve a provider, subscription purchase, portfolio change, or live trading.
+
+FROZEN TEST SET
+---------------
+ETFs (19): SPY, IWM, EFA, EEM, QQQ, VTV, XLE, SHY, IEF, TLT, TIP, AGG, LQD, HYG, EMB, GLD, DBC, VNQ, BIL.
+Separate crypto extension: BTCUSD.
+
+EODHD AUTHENTICATED DAILY HISTORY
+---------------------------------
+Workflow: https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48239681138
+Result: 20/20 symbols returned valid daily OHLC rows; zero duplicate dates in the returned rows.
+Requested start date: 2007-12-01.
+Actual ETF coverage: 251 valid rows per symbol, 2025-12-09 through 2026-12-08.
+Actual BTCUSD coverage: 366 valid rows, 2025-12-09 through 2026-12-09.
+Interpretation: symbol-level EOD access passes, but historical-depth requirement fails. The account returned approximately one year despite the 2007 request, consistent with the already documented Free-plan one-year history limit. This is not a full-history validation and cannot support the proposed ~December 2007 ETF panel.
+Adjustment caveat: EOD OHLC is raw; adjusted_close includes both splits and dividends. Do not calculate ATR/HH from adjusted_close. Split-only OHLC adjustment remains a separate required data-processing validation. No raw data snapshot was downloaded or retained by this coverage workflow.
+
+TIINGO AUTHENTICATED CURRENT REFERENCE PRICES
+---------------------------------------------
+Initial unpaced run: https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48239666532
+Offline unit tests passed (16 tests). The API secret was present. The first 11 symbols (SPY, IWM, EFA, EEM, QQQ, VTV, XLE, SHY, IEF, TLT, TIP) returned a positive reference price and timezone-aware timestamp. The remaining nine requests received HTTP 429. This is a rate-limit result, not evidence that those symbols are unsupported.
+A conservative six-second inter-request pacing guard was added. A paced authenticated rerun is pending in GitHub Actions; do not infer its outcome until its run completes.
+Tiingo current-price coverage is distinct from historical-depth coverage. No history query, WebSocket soak, IBKR comparison, or execution-price validation has been performed for this universe.
+
+PROVIDER DECISION
+-----------------
+Neither provider is approved for this expanded research universe:
+- EODHD: 20/20 symbols have basic daily bars, but only ~1 year is currently entitled/returned. Full historical access would require a separately approved plan change; no upgrade was made.
+- Tiingo: reference-price coverage remains incomplete pending a paced rerun. Historical-depth entitlement for the full proposed panel has not been tested.
+Do not purchase or upgrade either provider until the exact required history, split-adjustment method, current API entitlements, personal-use licence and data-quality checks are reconciled. Do not paste API keys into chat or commit them.
+
+NEXT GATES
+----------
+1. Complete the paced Tiingo 20-symbol current-reference-price run.
+2. Validate historical depth and exact first/last dates for all 19 ETFs with a provider plan that can actually return the requested history; no synthetic pre-inception data.
+3. Validate split-adjusted OHLC separately from dividend-adjusted close; preserve raw OHLC and corporate-action records.
+4. Compare overlapping sample bars and reference prices across providers and IBKR; define discrepancy/staleness thresholds.
+5. Save an immutable data snapshot with retrieval timestamp, provider/plan, parameters, per-symbol coverage, timezone/calendar, missing/duplicate checks and SHA-256 hashes.
+6. Only then prepare the cross-asset study protocol and data acquisition. Do not start backtests before the snapshot and protocol are frozen.
+
+RESEARCH DEPENDENCIES
+---------------------
+Phase 2 remains PROVISIONAL / BLOCKED for S3 engine revalidation. Do not reuse invalid S3 outputs from Phase 2A/2D/2E. S0 and CASH-ONLY benchmarks are defined but not yet executed. The new cross-asset universe does not reopen Phase 1/1B, does not start Phase 1C, and does not unblock Phase 3.
