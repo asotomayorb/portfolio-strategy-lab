@@ -113,3 +113,14 @@ def test_request_errors_do_not_leak_query_token(monkeypatch):
         probe._get_json("QQQ.US", "very-secret-token", "2023-01-01")
     assert str(exc.value) == "HTTP 401"
     assert "very-secret-token" not in str(exc.value)
+
+
+def test_explicit_research_universe_overrides_portfolio_allocation(monkeypatch):
+    import sys
+
+    monkeypatch.setenv("EODHD_API_KEY", "test-token")
+    captured = []
+    monkeypatch.setattr(probe, "check_symbol", lambda symbol, *a: captured.append(symbol) or {"coverage_pass": True})
+    monkeypatch.setattr(sys, "argv", ["probe", "--symbol", "SPY", "--symbol", "BTCUSD"])
+    assert probe.main() == 0
+    assert captured == ["SPY.US", "BTC-USD.CC"]
