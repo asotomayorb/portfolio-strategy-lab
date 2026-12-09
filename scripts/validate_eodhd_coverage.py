@@ -154,6 +154,12 @@ def main() -> int:
         help="Earliest date requested (YYYY-MM-DD); history length is informational.",
     )
     parser.add_argument(
+        "--symbol",
+        action="append",
+        default=[],
+        help="Explicit ticker or EODHD symbol; repeat for a fixed research universe. Overrides --allocation/--extra-symbol.",
+    )
+    parser.add_argument(
         "--extra-symbol",
         action="append",
         default=[],
@@ -174,11 +180,18 @@ def main() -> int:
         )
         return 2
 
-    symbols = load_symbols(args.allocation)
-    for extra in args.extra_symbol:
-        symbol = to_eodhd_symbol(extra)
-        if symbol not in symbols:
-            symbols.append(symbol)
+    if args.symbol:
+        symbols = []
+        for raw_symbol in args.symbol:
+            symbol = to_eodhd_symbol(raw_symbol)
+            if symbol not in symbols:
+                symbols.append(symbol)
+    else:
+        symbols = load_symbols(args.allocation)
+        for extra in args.extra_symbol:
+            symbol = to_eodhd_symbol(extra)
+            if symbol not in symbols:
+                symbols.append(symbol)
 
     results = [check_symbol(symbol, token, args.start_date) for symbol in symbols]
     summary = {
