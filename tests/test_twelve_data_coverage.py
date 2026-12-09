@@ -34,6 +34,13 @@ def test_request_uses_split_adjusted_daily_bars_and_no_dividend_adjustment():
     assert "end_date" not in params
 
 
+def test_etf_request_windows_are_split_under_5000_records():
+    assert probe.ETF_WINDOWS == (
+        ("2007-12-01", "2016-12-31"),
+        ("2017-01-01", None),
+    )
+
+
 def test_btc_request_windows_are_split_under_5000_records():
     assert probe.BTC_WINDOWS == (
         ("2010-01-01", "2018-12-31"),
@@ -52,25 +59,28 @@ def test_valid_ohlc_rows_rejects_impossible_or_malformed_bars():
     assert probe._valid_ohlc_rows(rows) == [rows[0]]
 
 
-def test_etf_check_requests_one_long_daily_window(monkeypatch):
+def test_etf_check_requests_two_bounded_daily_windows(monkeypatch):
     requested = []
 
     def fake_get_json(params, token):
         requested.append((params, token))
+        day = "2007-12-19" if "end_date" in params else "2026-12-08"
         return {
             "meta": {"exchange_timezone": "America/New_York", "currency": "USD", "type": "ETF"},
-            "values": [_row("2007-12-19"), _row("2026-12-08")],
+            "values": [_row(day)],
         }
 
     monkeypatch.setattr(probe, "_get_json", fake_get_json)
     result = probe.check_symbol("SPY", "private-token")
     assert result["coverage_pass"] is True
-    assert result["request_count"] == 1
+    assert result["request_count"] == 2
     assert result["first_valid_date"] == "2007-12-19"
     assert result["latest_bar_date"] == "2026-12-08"
     assert result["ohlc_adjustment"].startswith("split-adjusted")
-    assert requested[0][0]["symbol"] == "SPY"
-    assert requested[0][1] == "private-token"
+    assert requested[0][0]["end_date"] == "2016-12-31"
+    assert requested[1][0]["start_date"] == "2017-01-01"
+    assert all(item[0]["symbol"] == "SPY" for item in requested)
+    assert all(item[1] == "private-token" for item in requested)
 
 
 def test_btc_check_merges_two_windows_and_detects_duplicate_dates(monkeypatch):
@@ -79,17 +89,46 @@ def test_btc_check_merges_two_windows_and_detects_duplicate_dates(monkeypatch):
     def fake_get_json(params, token):
         requested.append(params)
         if len(requested) == 1:
-            return {"meta": {"exchange_timezone": "UTC", "currency": "USD"}, "values": [_row("2010-07-18")]}
-        return {"meta": {"exchange_timezone": "UTC", "currency": "USD"}, "values": [_row("2019-01-01"), _row("2026-12-08")]}
+            return {"meta": {"exchange_timezone": "UTC", "currency_quote": "US Dollar"}, "values": [_row("2010-07-18")]}
+        return {"meta": {"exchange_timezone": "UTC", "currency_quote": "US Dollar"}, "values": [_row("2019-01-01"), _row("2026-12-08")]}
 
     monkeypatch.setattr(probe, "_get_json", fake_get_json)
     result = probe.check_symbol(probe.BTC_SYMBOL, "private-token")
     assert result["request_count"] == 2
     assert result["coverage_pass"] is True
+    assert result["currency"] == "USD"
     assert result["first_valid_date"] == "2010-07-18"
     assert result["latest_bar_date"] == "2026-12-08"
     assert requested[0]["end_date"] == "2018-12-31"
     assert requested[1]["start_date"] == "2019-01-01"
+
+
+def test_response_at_provider_cap_fails_closed(monkeypatch):
+    monkeypatch.setattr(
+        probe,
+        "_get_json",
+        lambda params, token: {
+            "meta": {"currency": "USD"},
+            "values": [_row("2026-12-08")] * probe.MAX_RECORDS_PER_REQUEST,
+        },
+    )
+    result = probe.check_symbol("SPY", "private-token")
+    assert result["response_cap_hit"] is True
+    assert result["coverage_pass"] is False
+
+
+def test_crypto_without_explicit_usd_quote_fails_currency_gate(monkeypatch):
+    monkeypatch.setattr(
+        probe,
+        "_get_json",
+        lambda params, token: {
+            "meta": {"type": "Digital Currency"},
+            "values": [_row("2026-12-08")],
+        },
+    )
+    result = probe.check_symbol(probe.BTC_SYMBOL, "private-token")
+    assert result["currency_pass"] is False
+    assert result["coverage_pass"] is False
 
 
 def test_duplicate_dates_fail_symbol_coverage(monkeypatch):
