@@ -106,3 +106,9 @@ EEM DUPLICATE ISOLATION AND COMMON-START BOUNDARY — 2026-12-09
 The authenticated VWO diagnostic run (Actions run 48262716183) returned 4,784 valid rows with zero duplicates for VWO. The same run still found 1,615 duplicate EEM dates, so EEM remains a hard failure and VWO remains diagnostic-only.
 
 A code review found the common-start threshold was set to 2008-01-01, a non-trading New Year's Day. The actual first 2008 US trading session was 2008-01-02, which is also the observed common start because DBC begins that day. Correct the expected threshold to 2008-01-02 rather than weakening the data-quality checks. Add per-request-window aggregate diagnostics (row counts, invalid rows, duplicate counts and date bounds) so the next authenticated run can identify whether EEM duplicates originate in the first or second provider response without logging or persisting raw prices. Keep the combined duplicate gate strict: any duplicate date still fails EEM.
+
+
+
+EEM DUPLICATE OHLC IDENTITY DIAGNOSTIC — 2026-12-09
+---------------------------------------------------
+The latest authenticated run (48294113835) confirms EEM's 1,615 excess duplicate rows occur in both date windows. The prior metadata-only report did not distinguish identical repeated OHLC bars from conflicting OHLC values on the same date. The next diagnostic adds aggregate counts only: distinct duplicate-date groups, excess rows whose OHLC tuple is identical within that date, and duplicate-date groups containing more than one distinct OHLC tuple. It must never print or persist raw prices. Both symbol-level and per-window summaries report these counts. The strict duplicate gate remains unchanged: any repeated date continues to fail coverage; this diagnostic does not authorize deduplication or acceptance.
