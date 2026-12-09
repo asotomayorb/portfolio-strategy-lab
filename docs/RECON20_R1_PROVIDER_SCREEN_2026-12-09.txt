@@ -221,3 +221,41 @@ D. UPDATED PRACTICAL PRIORITY
 6. If these constraints leave no independent source with enough coverage, keep R1 blocked and present the trade-off transparently; do not weaken the validation gate or start a backtest.
 
 No provider is approved. No API keys, account credentials, market data, raw OHLC or derived metrics were retrieved or stored. No subscription, backtest, strategy change, universe change, dependency change or Render configuration change occurred.
+
+10. ADDITIONAL FREE-TIER ENTITLEMENT CHECK — ALPHA VANTAGE AND OHLC.IO — 2026-12-09
+----------------------------------------------------------------------------------
+A. ALPHA VANTAGE — NOT A LONG-HISTORY FREE DAILY-OHLC SOLUTION
+Official documentation:
+- Daily time series: https://www.alphavantage.co/documentation/
+- Free quota: https://www.alphavantage.co/support/
+
+The current official documentation resolves the earlier ambiguity:
+- Free keys receive the latest 100 daily observations (outputsize=compact); full-length 25+ year outputsize=full is premium.
+- TIME_SERIES_DAILY_ADJUSTED, which returns adjusted close and split/dividend events alongside raw OHLCV, is a premium endpoint.
+- The standard free quota is 25 requests/day. The unlimited allowance for verified open-source/educational projects is conditional on provider verification and is not assumed for this project.
+
+Conclusion: Alpha Vantage is NOT suitable as the free full-history daily-OHLC source for RECON-20. It may provide a short recent raw-price spot check only, subject to terms and coverage, but it does not resolve the long-history/adjustment gate.
+
+B. OHLC.IO FREE — NOT A MASTER-20 SOLUTION; SYMBOL ENTITLEMENT DOCUMENTATION IS INCONSISTENT
+Official documentation:
+- Pricing: https://ohlc.io/pricing
+- EOD coverage: https://ohlc.io/data/historical-stock-prices
+- Coverage endpoint docs: https://ohlc.io/docs/dataset-coverage
+- Terms: https://ohlc.io/terms
+
+The Free plan is no-card and offers five years of daily history, personal-use rights, and a restricted predefined US ticker set. The pricing page currently lists AAPL, NVDA, JNJ, PEP and MSFT and says ETFs are not included. Other OHLC pages/docs list QQQ (and, on one page, SPY) in the free set. This is an internal documentation inconsistency; do not assume QQQ/SPY access until the actual account entitlement endpoint confirms it.
+- No fixed-income ETFs, international ETFs or BTC are included in the stated Free plan.
+- OHLC documents explicit raw, split-adjusted and total-return EOD conventions and a coverage endpoint, which are technically useful, but its free plan cannot cover the Master-20 universe.
+- Free and Developer are personal-use only; Pro is internal-use only. These terms do not automatically permit publishing derived results to the public repository.
+
+Conclusion: OHLC.io Free is not an adequate independent Master-20 source. At most it could become a narrow cross-check for one or a few eligible US instruments after symbol entitlement is confirmed; it cannot solve the broad coverage gap.
+
+UPDATED SOURCE PRIORITY:
+1. Tiingo Starter remains the leading documented free independent candidate for recent ETF overlap, but exact per-symbol and crypto access still requires verification; five-year history and internal-use-only rights remain constraints.
+2. IBKR remains conditional on existing API market-data entitlements; account ownership/TWS chart access is insufficient.
+3. Twelve Data Basic remains a possible limited non-EEM diagnostic source only, not an independent validator and not approved as primary.
+4. Alpha Vantage is removed from the long-history free-source shortlist; full daily history and adjusted daily endpoint are premium.
+5. OHLC.io Free is removed from the full-universe shortlist; it may only support a narrow US-symbol cross-check if entitlement is confirmed.
+6. TradingView remains excluded from research-data ingestion due display-only and automated-extraction restrictions.
+
+No API keys, account credentials, market data or raw OHLC were retrieved or stored. No provider is approved; no backtest or subscription was initiated.
