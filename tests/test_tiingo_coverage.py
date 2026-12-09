@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import validate_tiingo_coverage as probe
-from validate_tiingo_coverage import _crypto_price_record, _first_record, _positive, _valid_ohlc_rows, _valid_ohlc_date_bounds, load_market_symbols
+from validate_tiingo_coverage import _crypto_price_record, _first_record, _positive, _valid_ohlc_rows, _valid_ohlc_date_bounds, _year_windows, load_market_symbols
 
 
 def test_first_record_handles_list_and_dict():
@@ -217,3 +217,47 @@ def test_valid_ohlc_date_bounds_reports_earliest_and_latest_without_prices():
         {"date": "2007-12-30T00:00:00Z", "open": 0, "high": 12, "low": 9, "close": 11},
     ]
     assert _valid_ohlc_date_bounds(rows) == ("2007-12-31", "2008-01-02")
+
+
+
+def test_year_windows_are_non_overlapping_and_cover_requested_dates():
+    assert _year_windows("2019-11-01", "2021-02-03") == [
+        ("2019-11-01", "2019-12-31"),
+        ("2020-01-01", "2020-12-31"),
+        ("2021-01-01", "2021-02-03"),
+    ]
+
+
+def test_crypto_history_uses_explicit_annual_windows_and_aggregates_dates(monkeypatch):
+    requested = []
+
+    def fake_get_json(path, token):
+        requested.append(path)
+        if "resampleFreq=5min" in path:
+            return [{
+                "ticker": "btcusd", "baseCurrency": "btc", "quoteCurrency": "usd",
+                "priceData": {"close": 65000, "date": "2026-12-09T00:00:00Z"},
+            }]
+        if "startDate=2024-01-01" in path:
+            bars = [{"date": "2024-01-01T00:00:00Z", "open": 10, "high": 12, "low": 9, "close": 11}]
+        elif "startDate=2025-01-01" in path:
+            bars = [{"date": "2025-01-01T00:00:00Z", "open": 11, "high": 13, "low": 10, "close": 12}]
+        else:
+            bars = [{"date": "2026-01-01T00:00:00Z", "open": 12, "high": 14, "low": 11, "close": 13}]
+        return [{"ticker": "btcusd", "priceData": bars}]
+
+    monkeypatch.setattr(probe, "_get_json", fake_get_json)
+    monkeypatch.setattr(probe, "datetime", type("FixedDateTime", (probe.datetime,), {
+        "now": classmethod(lambda cls, tz=None: cls(2026, 12, 9, tzinfo=tz))
+    }))
+    result = probe.check_crypto("btcusd", "test-token", "2024-01-01", include_history=True)
+
+    history_requests = [path for path in requested if "resampleFreq=1day" in path]
+    assert len(history_requests) == 3
+    assert all("endDate=" in path for path in history_requests)
+    assert result["valid_daily_ohlc_rows"] == 3
+    assert result["unique_daily_dates"] == 3
+    assert result["first_valid_daily_date"] == "2024-01-01"
+    assert result["last_valid_daily_date"] == "2026-01-01"
+    assert result["history_chunks_requested"] == 3
+    assert result["history_freshness_pass"] is False
