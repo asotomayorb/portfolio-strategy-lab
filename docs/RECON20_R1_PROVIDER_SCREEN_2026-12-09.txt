@@ -344,3 +344,24 @@ Execution limitation:
 - No provider is approved; no raw market data retrieved or persisted; no backtest run.
 
 Files modified in this follow-up: .github/workflows/twelve-data-coverage.yml (test dependency correction) and this provider-screen record. No Render configuration changes.
+
+
+15. AUTHENTICATED TIINGO COVERAGE PROBE — RUN 48349534993 — 2026-12-09
+----------------------------------------------------------------------------
+The user supplied the manually dispatched Actions run https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48349534993. Inspection of its job and logs confirms:
+- Job conclusion: success.
+- Tiingo offline tests: 17 passed.
+- The Actions secret check passed; the masked TIINGO_API_KEY was injected into the job. The token value was not exposed.
+- Current reference-price endpoint and timestamp checks passed for all 20 frozen instruments (19 ETFs + BTC/USD).
+- The history request was made from 2007-01-01. All 19 ETFs returned valid daily OHLC rows, with last date 2026-12-08. Most returned 5,015 rows from 2007-01-03; shorter histories reflect later observed first dates: HYG 2007-04-11, EMB 2007-12-19 and BIL 2007-05-30. These are observed bounds only; session completeness, duplicates, split-adjustment semantics and independent reconciliation were not tested.
+- BTC/USD metadata identified the pair correctly, but the daily-history response contained 3,277 valid rows from 2011-08-19 through 2020-09-09. This is stale and cannot support current coverage. The initial crypto history request specified startDate but omitted endDate; the official Crypto Prices documentation supports both startDate and endDate. The bounded response may reflect endpoint/response-size behavior, an entitlement or another provider-side constraint; do not assume which without a controlled follow-up.
+- The 20/20 workflow result is a current-price/reference endpoint pass, not a historical-coverage pass or R1 eligibility approval. No artifact was produced; raw market bars were not printed or persisted.
+
+Follow-up code correction:
+- Updated scripts/validate_tiingo_coverage.py to request BTC/USD daily history in non-overlapping calendar-year windows with explicit startDate and endDate, then aggregate only metadata (valid row count, unique dates, duplicate/conflicting date groups, first/last dates, chunk count and freshness status). Raw prices remain transient in memory and are never printed or persisted.
+- Added offline tests for annual-window boundaries and multi-window aggregation in tests/test_tiingo_coverage.py.
+- Official endpoint reference: https://www.tiingo.com/documentation/crypto (historical prices support startDate, endDate and resampleFreq).
+
+Next action: validate the updated offline tests in GitHub Actions, then manually dispatch the Tiingo workflow again to obtain the bounded BTC/USD date windows. If the latest daily bar still ends in 2020 or the chunks reveal missing/duplicate/conflicting dates, keep BTC ineligible and assess a separately licensed independent crypto source; do not fabricate or stitch synthetic history. After this, complete the full R1 metadata/calendar/split-adjustment and independent OHLC reconciliation for ETFs. Tiingo remains a candidate, not an approved source. No backtest is authorized.
+
+Files modified: scripts/validate_tiingo_coverage.py, tests/test_tiingo_coverage.py, this provider-screen record, and README.md. No raw data, credentials, provider payloads, derived private outputs, dependencies, strategy definitions, universe, or Render configuration were changed.
