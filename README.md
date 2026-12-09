@@ -558,3 +558,11 @@ Current staged route:
 Next R1 action: test Tiingo ticker/crypto eligibility and Alpha Vantage free-key full-history entitlement without downloading/persisting market data; obtain confirmation of IBKR permissions only if needed. If no free route clears coverage and rights, compare a limited one-month EODHD validation against the cost rather than silently weakening R1. No subscription, API key, authenticated retrieval, raw-data persistence, backtest, or provider approval occurred.
 
 Files modified: `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, `README.md`. No strategy code, protocols, universe, dependencies, or Render configuration changed. **[PENDIENTE: verify Tiingo/Alpha Vantage entitlement and exact Master-20 ticker coverage; decide whether an IBKR sample is available under existing permissions.]**
+
+## RECON-20 R1 — IBKR account availability — 2026-12-09
+
+The user confirmed that they already have an IBKR account. This makes an account-specific IBKR historical-data sample a practical no-new-provider-cost candidate to investigate, but it does **not** establish that the account has the required market-data subscriptions, API historical-data permissions, or coverage for all 20 Master-20 instruments. IBKR documentation states that historical API data typically requires the relevant market-data subscription and that on-platform entitlements may differ from off-platform/API rights.
+
+Next action: inspect the user's existing market-data subscriptions and confirm TWS/API historical-bar access for representative Master-20 ETFs and BTC/USD before requesting any sample. Do not assume delayed TWS charts imply API access. If accessible, test a small, explicitly authorized sample for symbol mapping, native calendar, split/dividend adjustment semantics, history depth and independent OHLC reconciliation. Keep IBKR as a candidate corroboration source only; do not approve it as the sole Master-20 source or start a backtest.
+
+No account connection, credentials, API request, data retrieval, subscription purchase, raw-data storage, or backtest was performed. No strategy, universe, dependencies, or Render configuration changed. **[PENDIENTE: verify existing IBKR market-data subscriptions and TWS/API historical-bar permissions, then assess ticker-level Master-20 coverage and licensing.]**
