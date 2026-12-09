@@ -41,5 +41,5 @@ jobs:
             --symbol AGG --symbol LQD --symbol HYG --symbol EMB \
             --symbol GLD --symbol DBC --symbol VNQ --symbol BIL \
             --symbol BTCUSD \
-            --start-date 2021-12-09 \
+            --start-date 2007-01-01 \
             --include-history
