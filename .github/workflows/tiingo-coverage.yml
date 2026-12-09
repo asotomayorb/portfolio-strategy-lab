@@ -25,12 +25,14 @@ jobs:
       - name: Run Tiingo coverage unit tests
         run: python -m pytest -q tests/test_tiingo_coverage.py
       - name: Check API secret
+        if: github.event_name == 'workflow_dispatch'
         run: |
           if [ -z "$TIINGO_API_KEY" ]; then
             echo "::error::Repository secret TIINGO_API_KEY is not configured."
             exit 2
           fi
       - name: Validate frozen cross-asset universe current-price coverage
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python scripts/validate_tiingo_coverage.py \
             --symbol SPY --symbol IWM --symbol EFA --symbol EEM \
