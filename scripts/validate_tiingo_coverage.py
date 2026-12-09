@@ -200,6 +200,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate Tiingo REST coverage for the current portfolio.")
     parser.add_argument("--allocation", type=Path, default=DEFAULT_ALLOCATION)
     parser.add_argument("--start-date", default="2024-01-01")
+    parser.add_argument("--symbol", action="append", default=[], help="Explicit symbol; repeat for a fixed research universe. BTCUSD selects Tiingo Crypto Prices. Overrides --allocation.")
     parser.add_argument("--include-history", action="store_true", help="Query optional daily OHLC diagnostics; does not affect current-price coverage.")
     args = parser.parse_args()
 
@@ -208,7 +209,18 @@ def main() -> int:
         print("ERROR: set TIINGO_API_KEY in the environment; never pass it as a CLI argument.", file=sys.stderr)
         return 2
 
-    equities, crypto_pair = load_market_symbols(args.allocation)
+    if args.symbol:
+        equities = []
+        crypto_pair = ""
+        for raw_symbol in args.symbol:
+            symbol = raw_symbol.strip().upper()
+            if symbol in {"BTC", "BTCUSD", "BTC-USD"}:
+                crypto_pair = "btcusd"
+            elif symbol and symbol not in equities:
+                equities.append(symbol)
+    else:
+        equities, crypto_pair = load_market_symbols(args.allocation)
+
     results = [check_equity(symbol, token, args.start_date, include_history=args.include_history) for symbol in equities]
     if crypto_pair:
         results.append(check_crypto(crypto_pair, token, args.start_date, include_history=args.include_history))
