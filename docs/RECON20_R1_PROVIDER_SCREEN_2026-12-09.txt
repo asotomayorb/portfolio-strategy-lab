@@ -161,3 +161,63 @@ Best staged no-payment approach:
 5. If no free source clears coverage/rights, stop describing the validation as fully independent. At that point compare the cost of a limited one-month EODHD validation against the value of completing R1; do not subscribe automatically.
 
 Decision: NO FREE PROVIDER APPROVED. Tiingo is the best documented candidate for recent overlap; Alpha Vantage is a conditional candidate pending free-key entitlement verification; IBKR is a conditional account-specific corroboration path. No API keys, market data, or raw OHLC were requested or stored. No backtest is authorized.
+
+9. FOLLOW-UP REVIEW — IBKR, TWELVE DATA AND TRADINGVIEW — 2026-12-09
+--------------------------------------------------------------------
+The user asked to continue the source investigation without requiring them to inspect account settings or provide account details. This is a documentation-only review; no account was connected and no API request or market-data retrieval was made.
+
+A. IBKR — CONDITIONAL ACCOUNT-SPECIFIC CROSS-CHECK; NOT ASSUMED FREE
+Official documentation:
+- Historical data via API: https://www.interactivebrokers.com/support/faq/content/obtain-historical-data-via-api-28236420
+- TWS/API vs on-platform data: https://www.interactivebrokers.com/docs/market-data/tws-data-vs-api-data
+- API market-data limitations: https://www.interactivebrokers.com/docs/tws-api/doc/md/market-data-limitations
+- Historical bars: https://www.interactivebrokers.com/docs/tws-api/doc/md/historical-bars
+
+Findings:
+- IBKR explicitly says appropriate market-data subscriptions are typically required for historical API data.
+- Free on-platform entitlements are often not available through API or third-party platforms. Seeing a quote/chart in TWS does not prove API entitlement.
+- The TWS API supports daily OHLC bars for ETFs and cryptocurrency, but coverage, permissions, contract definitions and historical limitations are instrument-specific.
+- IBKR warns it is not a specialist historical-data vendor; bars are filtered/adjusted/compressed and may differ when retrieved at different times. Exchange changes can also truncate earlier history.
+- IBKR API market data is subject to use restrictions; data obtained through API must not be displayed to others without the appropriate rights.
+
+Assessment:
+- Keep IBKR as a conditional corroboration source only if the user's existing entitlements already include API access. Do not ask the user to inspect settings as a blocker; do not assume account ownership makes the data free.
+- It is not a safe basis for claiming full Master-20 long-history coverage. No retrieval or account connection is authorized/performed.
+
+B. TWELVE DATA BASIC — RETAIN ONLY AS A LIMITED CANDIDATE; EEM REMAINS REJECTED
+Official documentation:
+- Individual pricing: https://twelvedata.com/pricing
+- API introduction/credits: https://twelvedata.com/docs/introduction/libraries
+- Terms: https://twelvedata.com/terms
+
+Findings:
+- Current Basic plan is USD 0 and advertises 8 API credits/minute and a daily cap of 800 credits (per current API documentation); Basic is licensed for personal/internal use, not public display or redistribution.
+- The API provides daily time-series endpoints, but adjusted-data availability and other premium entitlements depend on the endpoint/plan.
+- The prior authenticated R1 diagnostic for EEM remains decisive: 1,615 excess duplicate rows, including 604 duplicate-date groups with conflicting OHLC. No deduplication or row selection is permitted.
+
+Assessment:
+- Do not use Twelve Data Basic as the Master-20 primary source and do not use EEM.
+- It may remain a low-cost candidate for limited diagnostic coverage of the other 19 instruments, but a clean per-symbol diagnostic would not by itself prove independent accuracy, split-adjustment equivalence, or licence suitability.
+- Any continued use must keep vendor data private and respect Basic's personal/internal-use terms. Do not commit raw bars or derived outputs to the public repository unless the licence expressly permits the intended publication.
+- A new Twelve Data diagnostic would be a separately authorized retrieval step; none was initiated here.
+
+C. TRADINGVIEW — EXCLUDED AS A RESEARCH DATA SOURCE
+Official terms: https://www.tradingview.com/policies/
+
+Findings:
+- TradingView states that platform market data is licensed for display-only use and prohibits non-display processing, including algorithmic decision-making and automated collection/scraping, unless expressly authorized.
+- Its terms also prohibit automated extraction through scripts, bots, scrapers or undocumented endpoints. Manual chart export, where available, does not remove the display-only/data-provider licence restrictions for this research use.
+
+Assessment:
+- TradingView can remain a visual charting/review tool for a human, but must not be used as an OHLC ingestion, backtest, reconciliation or dataset-building source for RECON-20.
+- Do not scrape, automate chart export, or feed TradingView prices into the research pipeline.
+
+D. UPDATED PRACTICAL PRIORITY
+1. Keep the existing Twelve Data data and diagnostics quarantined from research use; EEM stays rejected. It is only a possible limited candidate for a separately authorized, non-EEM diagnostic—not an independent validator.
+2. Treat Tiingo Starter as the most plausible documented no-payment independent cross-check for a recent ETF overlap (five-year history; internal-use only). It is not a long-history replacement and exact Master-20/crypto coverage remains unverified.
+3. Treat IBKR as conditional corroboration only; do not assume free API history from account ownership or TWS chart access.
+4. Keep Alpha Vantage as a conditional free-key candidate until full-history entitlement and adjustment requirements are verified.
+5. Exclude TradingView from automated or research-data ingestion.
+6. If these constraints leave no independent source with enough coverage, keep R1 blocked and present the trade-off transparently; do not weaken the validation gate or start a backtest.
+
+No provider is approved. No API keys, account credentials, market data, raw OHLC or derived metrics were retrieved or stored. No subscription, backtest, strategy change, universe change, dependency change or Render configuration change occurred.
