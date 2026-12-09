@@ -1,0 +1,103 @@
+RESEARCH UNIVERSE PROPOSAL — 2026-12-09
+========================================
+
+STATUS
+------
+[PENDIENTE: user approval; NOT frozen and NOT executed]
+
+PURPOSE
+-------
+Propose a balanced, reproducible universe for a new cross-asset strategy study. This proposal does not alter closed Phase 1/1B definitions, the frozen Phase 2 strategy rules, or authorize Phase 1C/Phase 3. The existing 13-instrument portfolio remains a separate portfolio-specific case study.
+
+DESIGN PRINCIPLES
+-----------------
+1. Select instruments to represent economically distinct risk exposures, not because they had the best historical returns.
+2. Prefer liquid, established US-listed ETFs with long actual trading histories and transparent index exposures.
+3. Separate core asset classes from overlapping equity style/sector satellites.
+4. Do not manufacture pre-inception ETF prices. Preserve actual inception dates and use common-window and expanding-history analyses.
+5. Keep BTC as a separate extension so its shorter history does not silently truncate or distort every ETF comparison.
+6. This fixed survivor ETF set is not a point-in-time survivorship-free universe. It tests fixed asset-class proxies, not the historical selection process among all available/delisted funds.
+7. For strategies that rank/select/rotate securities across a broad investable universe, a point-in-time database including delisted funds is a separate data requirement.
+
+PROPOSED UNIVERSE
+-----------------
+A. Core cross-asset ETF set (19 ETFs)
+
+Equity exposures:
+- SPY — US large-cap equity benchmark.
+- IWM — US small-cap equity.
+- EFA — developed markets ex-US.
+- EEM — emerging markets.
+- QQQ — US large-cap growth / Nasdaq-100 tilt.
+- VTV — US large-cap value tilt.
+- XLE — US energy-sector equity satellite; not an independent broad asset class.
+
+Fixed income:
+- SHY — short US Treasuries.
+- IEF — intermediate US Treasuries.
+- TLT — long US Treasuries.
+- TIP — US inflation-protected Treasuries.
+- AGG — broad US investment-grade bond market.
+- LQD — investment-grade corporate bonds.
+- HYG — US high-yield corporate credit.
+- EMB — USD-denominated emerging-market sovereign/quasi-sovereign debt.
+
+Real assets / listed property:
+- GLD — gold.
+- DBC — broad commodity futures exposure.
+- VNQ — US listed real estate / REITs.
+
+Cash / T-bill proxy:
+- BIL — 1–3 month US Treasury bills. Use only as an interest-bearing cash proxy; keep the CASH-ONLY 0% nominal benchmark separate.
+
+B. Separate crypto extension
+- BTCUSD — Bitcoin spot/reference-price series. Analyze from its genuine reliable data start (approximately 2010 onward), and report it separately as well as in an explicitly defined expanding-universe portfolio test. Do not backfill before reliable price discovery.
+
+EXPECTED HISTORY AND COMPARISON WINDOWS
+---------------------------------------
+- ETF panel: target a common start around December 2007, subject to authenticated per-symbol coverage and data-quality validation. This should include the Global Financial Crisis, the 2010s, COVID and the 2022 rate/inflation shock, with roughly 19 years of data through 2026.
+- BTC extension: start only when reliable BTCUSD observations are available; expected common history with the ETF panel is shorter (approximately mid-2010 onward).
+- Publish both (a) common-window results and (b) expanding-history results with each instrument entering only when its real history is available.
+- Never describe the expanding panel as a single constant 20-asset portfolio from the first date.
+
+OVERLAP / INTERPRETATION
+-----------------------
+- SPY, QQQ, VTV, IWM and XLE have overlapping equity-market risk; QQQ/VTV are style tilts and XLE is a sector satellite. They are not independent diversifiers.
+- SHY/IEF/TLT overlap in Treasury duration but intentionally span the curve.
+- AGG overlaps with Treasuries and corporate bonds; LQD/HYG/EMB add credit-risk distinctions.
+- BIL is not the same as zero-yield cash.
+- GLD, DBC and VNQ represent different real-asset/property exposures and should not be treated as interchangeable.
+- BTC is a high-volatility nontraditional asset and should have standalone sensitivity results.
+
+RECOMMENDED STUDY STRUCTURE
+---------------------------
+1. Primary cross-asset study: the 19 ETF set, with frozen equal-weight diagnostic allocation and separately documented target-weight portfolio scenarios. Compare S0 DCA, CASH-ONLY and corrected S1-S4 only after the S3 engine/data audit is resolved.
+2. BTC sensitivity: repeat the relevant comparisons with BTC added, on its actual available history; also report the ETF-only results over the same dates to isolate the BTC effect.
+3. Equity style/sector sensitivity: report results excluding QQQ, VTV and XLE, to show whether overlapping equity tilts drive outcomes.
+4. Existing portfolio case study: retain the existing 13-instrument allocation as a distinct, user-specific test; do not substitute this proposed research universe for current holdings.
+5. If testing cross-sectional ranking/rotation over all available ETFs or stocks, do not rely on this fixed survivor list. Obtain a point-in-time universe with delisted securities and historical membership, or explicitly label the limitation.
+
+DATA REQUIREMENTS
+-----------------
+For each symbol preserve:
+- Date, raw OHLC, volume, adjusted close / total-return series where available.
+- Corporate actions and split-adjustment methodology.
+- Provider, retrieval timestamp, request parameters, coverage dates, missing/duplicate rows and timezone/calendar semantics.
+- Immutable raw file plus SHA-256; normalized derived file and transformation version.
+- Separate price series for indicator calculations and total-return calculations. Do not calculate ATR or swing highs from dividend-adjusted close.
+- No silent forward-fill of stale prices into performance/indicator calculations.
+
+PROVIDER / LICENSING GATE
+-------------------------
+Tiingo and EODHD remain candidates, not approved data sources for this expanded universe. Run authenticated symbol-by-symbol coverage, history-depth, corporate-action, adjustment and cross-provider checks before any purchase or full data acquisition. Confirm current API entitlements and licence terms for private research. Do not put API keys in the repository. A provider link alone is not a reproducible data snapshot.
+
+FREEZE GATE
+-----------
+Before this universe becomes frozen:
+1. User approves or edits the proposed symbols and study purpose.
+2. Confirm exact provider coverage and actual first/last dates for all ETF symbols.
+3. Confirm whether BTC belongs only in a separate extension or also in a defined portfolio scenario.
+4. Pre-register allocation, cash proxy, common/expanding windows, transaction costs, contribution schedule and benchmark mechanics.
+5. Preserve the existing Phase 2 S3 revalidation as a prerequisite for reusing S1-S4 results.
+
+No data were downloaded, no backtests were run, and no strategy results were generated by this proposal.
