@@ -375,3 +375,17 @@ The corrected authenticated workflow was manually dispatched as run 18 (48258908
 Files covered by the technical checkpoint: scripts/validate_twelve_data_coverage.py, tests/test_twelve_data_coverage.py, docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt, and README.md. No strategy, backtest, dependency, or Render configuration was changed.
 
 [COMPLETED: technical validator correction checkpoint recorded; PENDING: inspect terminal result of authenticated run 18 and independently reconcile OHLC coverage before any provider approval.]
+
+
+## Twelve Data authenticated rerun result — 2026-12-09 (run 18)
+
+Corrected authenticated workflow [run 18](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48258908224) completed with **failure**. Authentication succeeded and the offline suite passed 14/14. The live history gate rejected the dataset:
+
+- EEM remains invalid after the two-window partition: 6,379 rows, 6,379 valid OHLC rows, **1,615 duplicate dates**, first valid date 2008-01-02, latest 2026-12-08. No silent deduplication was applied. The prior 5,000-row cap issue is no longer present, but the duplicate-date problem persists and is worse than in the first probe.
+- BTC/USD passed: 3,391 valid OHLC rows, no duplicates, first date 2017-08-28, latest 2026-12-09; quote-currency metadata explicitly reports “US Dollar”.
+- Other ETF histories returned valid OHLC, USD metadata, no response-cap hits, and latest bars dated 2026-12-08. EMB begins 2007-12-19 and DBC 2008-01-02; the computed common ETF start is 2008-01-02 and the required common-window gate remains false.
+- All latest bars meet the five-calendar-day freshness limit. The overall history validity gate is false because EEM fails, and the expected ETF common-window gate is false.
+
+**Decision:** Twelve Data Basic is **NOT APPROVED** for this study. Do not backtest, persist a production snapshot, or weaken the duplicate/common-window gates to force a pass. Next investigate EEM's duplicate dates and the common-start criterion independently, preserving the raw provider response only in a private, licence-compliant diagnostic environment if permitted. Then reconcile split-adjusted OHLC against an independent source, verify licensing, and confirm a reproducible clean history before any provider approval.
+
+Files changed in this step: `README.md` only. No validator, tests, strategy, dependencies, or Render configuration changed. Status: **[PENDIENTE: diagnose EEM duplicate dates and ETF common-window failure; independently reconcile OHLC and licensing before provider approval]**.
