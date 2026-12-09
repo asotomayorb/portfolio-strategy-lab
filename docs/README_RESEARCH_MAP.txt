@@ -47,3 +47,7 @@ F. Circular moving-block bootstrap: 3/6/12 months, 6-month primary, 5,000 replic
 Core Phase 2E configuration: S1-S4, D3, 5% cash floor, zero initial capital, USD 1,000/month contribution, frozen daily/weekly ATR mechanics and baseline costs. Initial/extraordinary-capital deployment is not selected inside Stage 2E.
 
 No Stage 2E result may alter definitions after inspection. No final Phase 2 strategy/rule set is selected until the complete 2A-2E evidence is synthesized.
+
+
+PROSPECTIVE PHASE 2E EM-PROXY SENSITIVITY — 2026-12-09
+EEM is quarantined due to conflicting duplicate OHLC and is replaced by VWO in the active 19-ETF data-coverage panel. IEMG is a parallel diagnostic proxy only. The frozen Phase 2E protocol and historical EEM-based result are not rewritten. See docs/PHASE2E_EM_PROXY_SENSITIVITY_PROTOCOL_2026-12-09.txt and scripts/run_phase2e_em_proxy_sensitivity.py. This prospective external-universe sensitivity uses VWO-only, IEMG-only, and dual-proxy variants while holding the total emerging-markets sleeve at 1/12 of invested allocation. It is pending independent OHLC/split reconciliation and licensing verification; no backtest is authorized yet.
