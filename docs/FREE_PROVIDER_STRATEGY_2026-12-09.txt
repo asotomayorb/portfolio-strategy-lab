@@ -1,0 +1,92 @@
+FREE / NO-PAYMENT MARKET-DATA ROUTE — 2026-12-09
+=================================================
+
+DECISION CONTEXT
+----------------
+The user approved the 19-ETF research universe plus separate BTCUSD extension. The user requested a no-payment route. No provider purchase or upgrade is authorized.
+
+SHORTLIST RESULT
+----------------
+Twelve Data Basic is the strongest currently documented no-payment candidate for the historical daily study, subject to authenticated coverage testing:
+- Basic is USD 0/month and advertises 8 API credits/minute and 800/day.
+- Basic includes market data for US ETFs and cryptocurrencies. Its US historical/EOD data covers all US exchanges and is available on Basic.
+- Twelve Data states daily ETF/equity history is available from the first trading date for most symbols; the documented per-request maximum is 5,000 records.
+- BTC daily history is available, but the exact first date and full-range continuity must be tested.
+- Daily OHLC adjustment supports adjust=splits (split-adjusted, dividends excluded). This is the preferred price-range input for HH/ATR calculations, subject to sample reconciliation.
+- Personal plans are restricted to individual/internal non-display use. Do not publish raw market data or expose it through a public/multi-user app. The probe logs metadata only and does not save raw bars.
+- A free API key is required; it must be stored as the GitHub Actions secret TWELVE_DATA_API_KEY, never pasted into chat or committed.
+
+Request budget for the frozen universe:
+- 19 ETF symbols: one daily-history request each from 2007-12-01.
+- BTC/USD: two date windows (2010-01-01 to 2018-12-31 and 2019-01-01 onward) because of the 5,000-record response cap.
+- Total expected: 21 requests per complete coverage run, paced at 8.5 seconds to stay below the 8-credit/minute Basic allowance. This is far below the 800-credit daily cap.
+- The ETF common start is calculated from actual returned first dates; no synthetic pre-inception bars are permitted. The expected common start is around December 2007, subject to the authenticated result.
+
+IMPLEMENTATION
+--------------
+- scripts/validate_twelve_data_coverage.py: authenticated read-only coverage check for the frozen 19 ETF + BTC/USD panel. It prints row counts, actual first/last dates, duplicate/invalid counts, currency, exchange timezone, and adjustment semantics only. It does not print prices, raw payloads, or credentials and does not persist bars.
+- tests/test_twelve_data_coverage.py: offline tests for the frozen symbol set, split-adjustment request, BTC date windows, OHLC validation, duplicate detection, metadata-only output and credential-safe requests.
+- .github/workflows/twelve-data-coverage.yml: push runs offline tests only; manual dispatch runs authenticated coverage if TWELVE_DATA_API_KEY is configured.
+- The probe requests adjust=splits; total-return/dividend-adjusted close is a separate series and is not used for ATR/HH.
+
+COMPARISON WITH OTHER FREE OPTIONS
+----------------------------------
+Tiingo Starter:
+- USD 0/month; official pricing lists 50 requests/hour, 1,000/day, 500 unique symbols/month, and five years of history.
+- Fits the 20-symbol current-reference-price test if quota is available, but five years is not enough for the planned ETF history from 2007.
+- The current authenticated 20-symbol result remains inconclusive because the requests were rate-limited after prior runs in the same hour. A later retry is pending after the hourly quota reset.
+
+EODHD Free:
+- The authenticated test passed basic OHLC availability for 20/20 symbols, but returned only about one year despite requesting 2007-12-01. Not suitable for the planned long-history panel under the current entitlement.
+
+Alpha Vantage Free:
+- Free quota is 25 requests/day, but official documentation states TIME_SERIES_DAILY full history (25+ years) is available only to premium keys; free keys receive compact (latest 100 records). Daily adjusted is also a premium endpoint. Not a fit for the long daily panel on the free tier.
+- Its daily cryptocurrency endpoint exists, but does not solve the ETF full-history restriction.
+
+Financial Modeling Prep Basic:
+- USD 0/month and 250 requests/day, but its free Basic plan is limited to five years of historical stock data; the provider also says persistent storage of Basic data/derived metrics is not allowed. Not a fit for the long-history study.
+
+Yahoo Finance:
+- The chart endpoint is unofficial/undocumented and can be rate-limited or changed without notice. Yahoo Terms restrict automated data collection without express prior permission and restrict reuse to create databases/archives or substitute data services. Do not build this project's automated acquisition pipeline on it without written permission.
+
+Stooq:
+- Free historical files are currently subject to browser/CAPTCHA or key gating in recent checks; automated access is not dependable. Published licensing/adjustment details are insufficient for this study's reproducible pipeline.
+
+REMAINING GATES FOR TWELVE DATA
+-------------------------------
+1. User creates a free Twelve Data API key and stores it in GitHub Actions as TWELVE_DATA_API_KEY.
+2. Run Actions -> Twelve Data Basic historical coverage -> Run workflow.
+3. Verify 20/20 symbol history, actual first/last dates, common ETF start, latest-bar freshness, duplicate/malformed rows, and BTC continuity across the two windows.
+4. Reconcile split-adjusted OHLC on representative symbols with another independent source and known split events; do not infer adjustment correctness from the API parameter alone.
+5. Verify the 5000-row cap has not truncated the ETF period; if any ETF exceeds it, partition that symbol into date windows.
+6. Compare sample daily OHLC/close values with a second source and, for current prices, IBKR where available.
+7. Confirm the current Basic plan's terms remain compatible with private internal research. No public display or redistribution.
+8. For an immutable research snapshot, download and retain the raw data only in a private/local location permitted by the provider's licence; do not put raw vendor data into this public repository or its public Actions artifacts.
+
+TIINGO RETRY LIMITATION
+-----------------------
+Tiingo's official documentation says hourly request quotas reset every hour. The latest rate-limited run completed at 2026-12-09 05:58:23 UTC. The GitHub connector available for this project can inspect workflow runs and logs but cannot dispatch a new workflow. A one-time follow-up check/reminder is therefore scheduled after the next hourly reset; the user must use the GitHub Actions manual Run workflow control to launch the authenticated retry. Do not trigger another push-based live request or spend quota before the reset.
+
+RESEARCH STATUS
+---------------
+- Frozen universe: approved.
+- Twelve Data: free candidate, NOT yet authenticated or approved.
+- Tiingo: current-price coverage inconclusive; historical depth (five-year Starter entitlement) is insufficient for the full panel.
+- EODHD: symbol coverage passes, history depth fails on current plan.
+- No raw market data downloaded or persisted.
+- No backtests started.
+- Phase 2 remains provisional/blocked for S3 revalidation; S0/CASH-ONLY remain unexecuted.
+- Phase 1C and Phase 3 remain blocked/not started.
+
+OFFICIAL SOURCES
+----------------
+- Twelve Data pricing and Basic plan: https://twelvedata.com/pricing
+- Twelve Data historical data, first-trading-date depth and 5,000-record limit: https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices
+- Twelve Data split adjustment semantics: https://support.twelvedata.com/en/articles/5179064-are-the-prices-adjusted
+- Twelve Data US historical/EOD coverage: https://support.twelvedata.com/en/articles/9935903-us-stock-market-data
+- Twelve Data EOD asset classes and licensing: https://support.twelvedata.com/en/articles/12682324-end-of-day-eod-pricing-market-data
+- Tiingo hourly reset documentation: https://www.tiingo.com/documentation/
+- Tiingo official pricing: https://www.tiingo.com/pricing
+- Alpha Vantage free request limit: https://www.alphavantage.co/support/
+- Alpha Vantage daily history entitlement: https://www.alphavantage.co/documentation/
+- Yahoo Terms of Service: https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html
