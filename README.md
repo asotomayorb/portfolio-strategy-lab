@@ -311,3 +311,22 @@ Authenticated provider checks are recorded in `docs/CROSS_ASSET_UNIVERSE_PROVIDE
 - Tiingo: the initial run passed 11/20 current reference-price checks before the remaining calls were rate-limited. A later run returned HTTP 429 for all 20 after the hourly quota had been exhausted. This is INCONCLUSIVE, not a symbol-coverage rejection. The workflow now requires manual dispatch for authenticated calls; offline unit tests pass. Historical-depth entitlement, WebSocket continuity and IBKR price comparison remain untested.
 
 No provider is approved and no subscription upgrade is authorized. No research data snapshot was acquired and no backtests were run. Do not begin the cross-asset study until full historical coverage, split-adjusted OHLC, cross-provider reconciliation, licensing and an immutable hashed snapshot are validated. Phase 2 remains provisional/blocked for S3 engine revalidation; S0 and CASH-ONLY remain unexecuted. This work does not start Phase 1C or unblock Phase 3.
+
+## Approved checkpoint — frozen universe and no-payment data path — 2026-12-09
+
+The user approved fixing a checkpoint for the frozen cross-asset research universe and the provider/no-payment analysis. This checkpoint freezes only the 19 ETF instruments plus the separate BTCUSD extension; it does not approve a provider, purchase, portfolio change, strategy selection, or live trading.
+
+The no-payment provider assessment is documented in `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`. **Twelve Data Basic (USD 0/month) is the leading free candidate** for daily historical research, subject to authenticated coverage and data-quality validation. Its published Basic tier provides 8 API credits/minute and 800/day; daily equity/ETF history is stated to be available from first trading date for most symbols, with a 5,000-record per-request limit. The new probe requests split-adjusted, dividend-unadjusted OHLC (`adjust=splits`) and prints coverage metadata only; it does not persist or expose raw bars. The personal Basic licence is internal/non-display only.
+
+Implementation added:
+- `scripts/validate_twelve_data_coverage.py` — 19 ETF + BTC/USD history probe; BTC is split into two date windows to respect the 5,000-row cap.
+- `tests/test_twelve_data_coverage.py` — offline semantic, currency, adjustment, duplicate-date and credential-safety tests.
+- `.github/workflows/twelve-data-coverage.yml` — offline tests on pushes; authenticated check only on manual dispatch using the `TWELVE_DATA_API_KEY` repository secret.
+
+The initial offline workflow passed 10 tests in run [48241195484](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48241195484). A stricter USD-currency gate and a timezone-default adjustment were added afterward; the final 11-test run is queued and must be checked before treating the final code revision as validated. Authenticated Twelve Data coverage has NOT been run because a free API key has not yet been configured as a repository secret. No raw market data were downloaded or backtests run.
+
+Free-provider comparison: Tiingo Starter has a five-year history allowance and remains inconclusive for current quotes after HTTP 429; EODHD passed basic symbol bars but only returned approximately one year; Alpha Vantage free limits full daily history to premium; Yahoo's unofficial automated chart access is not a suitable compliant pipeline; Stooq's current browser/key gating is unreliable. No paid upgrade is recommended or authorized.
+
+A one-time Tiingo follow-up check is scheduled for approximately 2026-12-09 04:08 Chile time (07:08 UTC), after the last rate-limited run at 05:58:23 UTC. The connected GitHub integration can inspect Actions but cannot dispatch workflow_dispatch; if no authenticated run exists at that time, the user will be prompted to launch Actions -> Tiingo market-data coverage -> Run workflow manually. No push-based quota-consuming retry is configured.
+
+Phase 2 remains PROVISIONAL / BLOCKED for S3 engine revalidation. S0 and CASH-ONLY remain unexecuted. Do not start cross-asset backtests until the free provider's historical coverage, split-adjustment behavior, cross-source samples, licence and immutable private snapshot are validated. Phase 1C remains proposed only; Phase 3 remains blocked.
