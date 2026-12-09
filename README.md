@@ -542,3 +542,19 @@ Reasons:
 No subscription, API key, authenticated retrieval, data persistence, backtest, provider approval, strategy change or Render change was made. Existing RECON-20 R1 protocol and Master-20 universe remain unchanged.
 
 Files modified: `README.md` only. **[PENDIENTE: decide whether to authorize a paid EODHD sample/coverage validation under a private-results workflow; verify ticker-level coverage and adjustment methodology before any subscription or retrieval.]**
+
+
+## RECON-20 R1 — no-payment independent data-source review — 2026-12-09
+
+Extended the independent provider screen in `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`. **No complete free independent source has been found for long-history daily OHLC across all 20 Master-20 instruments with compatible adjustment semantics and adequate retention rights. No free provider is approved.**
+
+Current staged route:
+- Keep Twelve Data Basic quarantined as a candidate only; it remains NOT APPROVED because EEM contains conflicting duplicate OHLC groups.
+- Tiingo Starter is the strongest documented no-payment candidate for a recent overlapping ETF OHLC cross-check: USD 0/month, 500 unique symbols/month, 1,000 requests/day, but only five years of history and Internal Use Only rights. Exact ticker availability and crypto access still need confirmation.
+- Alpha Vantage remains conditional: its standard free quota is 25 requests/day and documentation describes full daily history, but free-key entitlement for `outputsize=full` must be tested; adjusted daily history is premium.
+- IBKR TWS historical bars could provide account-specific corroboration for ETFs/crypto only if the user's market-data permissions cover the instruments. It is not assumed free and is not a universal independent feed.
+- ETFIQ is not independent of Tiingo for its documented ETF series; MarketParquet's full archive costs USD 79; CoinGecko Demo is limited to one year and does not provide equivalent BTC OHLC; Dukascopy ETF CFDs are not interchangeable with underlying ETF exchange OHLC.
+
+Next R1 action: test Tiingo ticker/crypto eligibility and Alpha Vantage free-key full-history entitlement without downloading/persisting market data; obtain confirmation of IBKR permissions only if needed. If no free route clears coverage and rights, compare a limited one-month EODHD validation against the cost rather than silently weakening R1. No subscription, API key, authenticated retrieval, raw-data persistence, backtest, or provider approval occurred.
+
+Files modified: `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, `README.md`. No strategy code, protocols, universe, dependencies, or Render configuration changed. **[PENDIENTE: verify Tiingo/Alpha Vantage entitlement and exact Master-20 ticker coverage; decide whether an IBKR sample is available under existing permissions.]**
