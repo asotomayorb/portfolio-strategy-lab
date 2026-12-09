@@ -659,3 +659,16 @@ The Twelve Data workflow's offline environment was corrected to install `pandas`
 Next action: inspect the terminal result of the user-launched Tiingo run, then decide whether a bounded Twelve Data non-EEM diagnostic is still useful. Do not infer provider approval or start a backtest from dependency installation or a successful workflow start alone.
 
 No code, provider configuration, strategy, universe, data, dependencies, or Render configuration changed in this step. **[PENDIENTE: inspect the terminal authenticated Tiingo run and evaluate actual per-symbol coverage and data integrity.]**
+
+
+## RECON-20 R1 — authenticated Tiingo coverage and BTC history follow-up — 2026-12-09
+
+Inspected user-supplied authenticated Actions run [48349534993](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48349534993). The job completed successfully; 17/17 Tiingo offline tests passed; the repository Actions secret check passed and the masked TIINGO_API_KEY was injected. Current reference-price endpoint/timestamp checks passed for all 20 Master-20 instruments (19 ETFs + BTC/USD).
+
+The same run requested history from 2007-01-01. All 19 ETFs returned valid OHLC rows through 2026-12-08. First dates were 2007-01-03 for most ETFs, with HYG 2007-04-11, EMB 2007-12-19 and BIL 2007-05-30. These bounds/counts are only preliminary diagnostics; the probe did not test complete exchange sessions, duplicates, split-adjusted OHLC, independent reconciliation or licensing eligibility. BTC/USD returned 3,277 daily rows from 2011-08-19 through 2020-09-09, so its history is stale and fails the intended current-coverage requirement. The original crypto request omitted endDate, although Tiingo's official Crypto Prices documentation supports explicit startDate and endDate.
+
+Updated scripts/validate_tiingo_coverage.py to request BTC/USD daily history in non-overlapping calendar-year windows with explicit start/end dates and report only metadata: valid/unique date counts, duplicate/conflicting date groups, date bounds, number of windows and freshness status. Added offline tests in tests/test_tiingo_coverage.py for window boundaries and aggregation. Raw bars remain transient in memory and are never printed or persisted. These code changes are not yet validated by a completed post-change Actions run.
+
+Next action: run the Tiingo workflow on main again and verify its offline tests plus the bounded BTC/USD history result. If BTC still ends in 2020 or has gaps/conflicting duplicate dates, keep it ineligible and assess an independently licensed crypto source. Complete the full R1 calendar, adjustment, split-event, metadata, licensing and independent OHLC reconciliation for ETFs before considering provider approval. Twelve Data remains NOT APPROVED; no backtest is authorized.
+
+Files modified: scripts/validate_tiingo_coverage.py, tests/test_tiingo_coverage.py, docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt, and README.md. No raw data, credentials, provider payloads, private derived outputs, strategy definitions, universe, dependencies, or Render configuration were changed. **[PENDIENTE: validate updated annual BTC-history probe in Actions and complete R1 integrity/licensing gates; no backtest.]**
