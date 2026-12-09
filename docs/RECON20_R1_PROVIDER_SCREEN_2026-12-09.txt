@@ -259,3 +259,29 @@ UPDATED SOURCE PRIORITY:
 6. TradingView remains excluded from research-data ingestion due display-only and automated-extraction restrictions.
 
 No API keys, account credentials, market data or raw OHLC were retrieved or stored. No provider is approved; no backtest or subscription was initiated.
+
+11. CHECKPOINT AND REFINED TIINGO / IBKR ASSESSMENT — 2026-12-09
+----------------------------------------------------------------
+**User-approved checkpoint:** the documentary review of IBKR, Twelve Data, Tiingo, Alpha Vantage, OHLC.io and TradingView is frozen as a provider-screen checkpoint. This freezes findings and exclusions only; it does not approve a provider, authorize retrieval, or authorize a backtest.
+
+Tiingo refinement from its current official product pages:
+- Starter remains USD 0/month, with 5 years of EOD history, 500 unique symbols/month, 50 requests/hour, 1,000 requests/day and 1 GB/month bandwidth. Licence is Internal Use Only (personal use; no display or sharing).
+- The Tiingo Crypto product page advertises 11+ years of EOD prices and a Free individual tier with the same 1,000 requests/day and Internal Use Only licence. The crypto API documents aggregate OHLCV and explicit base/quote currency metadata; BTC/USD can be requested as a BTC-USD pair, but the provider's exact canonical ticker, daily resampling boundary, exchange aggregation and entitlement must be confirmed.
+- This means Tiingo may be able to provide a free recent ETF cross-check plus a separate BTC/USD series. It still does not establish full Master-20 coverage, nor does it solve the older-than-five-year ETF history gap. Do not infer that the Crypto free entitlement automatically includes every endpoint/feature without a token-level check.
+- Tiingo's daily ETF OHLC supports raw and adjusted values; its documented adjustment method follows CRSP and incorporates corporate actions. Comparison must use split-adjusted OHLC fields, not dividend-adjusted close alone.
+
+IBKR refinement:
+- IBKR's official documentation explicitly distinguishes on-platform data from API/off-platform data. Free on-platform feeds are typically not available through API or third-party platforms; appropriate API market-data subscriptions are typically required for historical data.
+- IBKR also states historical bars may be unavailable before a security's exchange migration, which can make history instrument-specific. Consequently IBKR cannot be assumed to provide a long, continuous Master-20 history even if an account has some API access.
+- Keep IBKR conditional and secondary. Do not ask the user to inspect settings as a prerequisite; no access is presumed.
+
+Execution decision:
+- The provider-screen checkpoint is fixed.
+- No free source currently clears all Master-20 requirements. Tiingo is the only current no-payment candidate worth a bounded, token-authorized eligibility check for recent ETF overlap and BTC/USD; it is not approved yet.
+- Alpha Vantage remains unsuitable for long-history free daily OHLC (free compact output is latest 100 daily observations; full history and adjusted daily endpoint are premium).
+- OHLC.io Free remains insufficient and has inconsistent public ticker-list documentation.
+- TradingView remains excluded from ingestion and research calculations.
+- Twelve Data Basic remains NOT APPROVED; EEM stays quarantined. A Twelve Data non-EEM diagnostic would be self-provider quality inspection, not independent reconciliation.
+- Do not implement an R1 data-ingestion client or retrieve market data until Tiingo licence/entitlement and symbol-level coverage are confirmed. Do not move to backtests.
+
+No account connection, API key, credentials, market data, raw OHLC or derived metrics were requested, retrieved or stored. No subscription, code, dependency, universe, strategy or Render change occurred.
