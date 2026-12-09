@@ -566,3 +566,17 @@ The user confirmed that they already have an IBKR account. This makes an account
 Next action: inspect the user's existing market-data subscriptions and confirm TWS/API historical-bar access for representative Master-20 ETFs and BTC/USD before requesting any sample. Do not assume delayed TWS charts imply API access. If accessible, test a small, explicitly authorized sample for symbol mapping, native calendar, split/dividend adjustment semantics, history depth and independent OHLC reconciliation. Keep IBKR as a candidate corroboration source only; do not approve it as the sole Master-20 source or start a backtest.
 
 No account connection, credentials, API request, data retrieval, subscription purchase, raw-data storage, or backtest was performed. No strategy, universe, dependencies, or Render configuration changed. **[PENDIENTE: verify existing IBKR market-data subscriptions and TWS/API historical-bar permissions, then assess ticker-level Master-20 coverage and licensing.]**
+
+## RECON-20 R1 — IBKR / Twelve Data / TradingView follow-up — 2026-12-09
+
+The user asked to continue the no-payment source review without requiring them to inspect account settings or provide credentials. The expanded findings are recorded in `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`.
+
+- **IBKR:** conditional account-specific corroboration only. Historical API data typically requires the relevant market-data subscription; free on-platform data often does not extend to API/third-party access. Account ownership and visible TWS charts do not establish API entitlement or full Master-20 coverage.
+- **Twelve Data Basic:** USD 0 plan currently documents 800 daily API credits, but remains NOT APPROVED as the primary source. EEM remains rejected because the authenticated diagnostic found 604 conflicting duplicate-date groups. Twelve Data may only be reconsidered for separately authorized, limited non-EEM diagnostics; it is not independent validation of itself.
+- **Tiingo Starter:** remains the strongest documented no-payment independent recent-overlap candidate, limited to five years and internal-use-only rights; exact ticker/crypto coverage remains unverified.
+- **Alpha Vantage:** remains conditional pending proof that a free key returns the required full daily history and acceptable price conventions.
+- **TradingView:** excluded from RECON-20 data ingestion, reconciliation and backtesting. Its terms restrict market data to display-only use and prohibit automated extraction/non-display processing absent express authorization. It may be used only as a human visual charting reference, not as a data feed.
+
+No provider is approved. No account was connected, credentials/API keys were requested, market data were retrieved, subscriptions purchased, raw bars or derived metrics stored, or backtests run. R1 remains blocked at source/licensing selection. No strategy, universe, dependencies, or Render configuration changed.
+
+Files modified: `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, `README.md`. **[PENDIENTE: identify a permitted independent no-payment cross-check with verified ticker-level coverage; if none exists, retain the R1 block and compare the cost/licence trade-off for a limited paid validation rather than weakening the gate.]**
