@@ -217,8 +217,10 @@ def test_missing_or_non_usd_currency_fails_symbol_coverage(monkeypatch):
 
 
 def test_replacement_candidate_is_diagnostic_not_part_of_frozen_universe():
-    assert probe.REPLACEMENT_CANDIDATES == ("VWO",)
-    assert "VWO" not in probe.ETF_SYMBOLS
+    assert probe.REPLACEMENT_CANDIDATES == ("IEMG",)
+    assert "VWO" in probe.ETF_SYMBOLS
+    assert "EEM" not in probe.ETF_SYMBOLS
+    assert "IEMG" not in probe.ETF_SYMBOLS
     assert len(probe.ETF_SYMBOLS) == 19
 
 
@@ -242,7 +244,7 @@ def test_main_reports_replacement_candidate_separately(monkeypatch, capsys):
     monkeypatch.setattr(probe, "check_symbol", fake_check)
     assert probe.main() == 0
     output = capsys.readouterr().out
-    assert calls.count("VWO") == 1
+    assert calls.count("IEMG") == 1
     assert '"replacement_candidate_results"' in output
     assert '"all_symbols_have_valid_history": true' in output
     assert "private-token" not in output
