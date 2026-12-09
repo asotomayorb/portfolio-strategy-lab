@@ -492,3 +492,14 @@ Implementation: `scripts/validate_twelve_data_coverage.py` now tests VWO in the 
 **Remaining gates:** validate the new offline tests; obtain clean authenticated IEMG coverage; independently reconcile split-adjusted VWO/IEMG OHLC against a second source and representative split events; verify data licensing before any external data acquisition/backtest. Twelve Data Basic remains **NOT APPROVED**.
 
 Files modified: `scripts/validate_twelve_data_coverage.py`, `tests/test_twelve_data_coverage.py`, `docs/PHASE2E_EM_PROXY_SENSITIVITY_PROTOCOL_2026-12-09.txt` (new), `scripts/run_phase2e_em_proxy_sensitivity.py` (new), `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`, `docs/README_RESEARCH_MAP.txt`, and `README.md`. No Phase 2 development allocation, strategy definitions, dependencies, Render configuration, historical results, or production data changed. **[PENDIENTE: validate offline tests, then independently reconcile VWO/IEMG OHLC and licensing before any proxy backtest or provider approval.]**
+
+
+## Master-20 reconstruction architecture — 2026-12-09
+
+The user approved a new prospective research architecture documented in [docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt](docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt). It systematically represents the current 20-asset coverage universe (19 ETFs + BTC/USD) through three distinct tiers: comparable core, Master-20 extended coverage, and asset-class panels. BTC is handled separately for its 24/7 calendar.
+
+This is a new research track, not a retroactive expansion of historical Phase 1/1B/2 or frozen Phase 2E. Historical results remain legacy evidence; integrity reruns and new prospective tests must have separate identifiers and artifacts. The Phase 2 user-specific allocation and S1-S4 definitions remain unchanged. The architecture defines stage participation, asset classifications, return/price conventions, holdout and leakage controls, BTC calendar handling, data/licensing gates and required reporting.
+
+**No backtests, production snapshots, provider approval, Phase 2 allocation changes, or Render changes are authorized by this architecture approval.** Twelve Data Basic remains NOT APPROVED. Pending gates are offline test validation, authenticated IEMG coverage, independent VWO/IEMG OHLC and split reconciliation, and licensing verification.
+
+Files added/modified: `docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt` (new), `docs/README_RESEARCH_MAP.txt`, and `README.md`. No strategy code, historical protocol, portfolio allocation, dependencies, production data, or Render configuration changed. **[PENDIENTE: complete the existing data/test/licensing gates; then freeze the R1 coverage protocol and request separate authorization before any Master-20 backtest.]**
