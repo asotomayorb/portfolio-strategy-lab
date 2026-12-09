@@ -402,3 +402,12 @@ Validation: push workflow run [48262310204](https://github.com/asotomayorb/portf
 Files changed: `scripts/validate_twelve_data_coverage.py`, `tests/test_twelve_data_coverage.py`, `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`, and `README.md`. No strategy, backtests, dependencies, or Render configuration changed.
 
 Next action: manually run [Twelve Data Basic historical coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/twelve-data-coverage.yml) to test VWO. Evaluate its actual history start, freshness, OHLC validity, duplicate dates, USD metadata and response-cap status. If clean, independently reconcile OHLC and confirm licensing before asking the user to approve replacing EEM. **[PENDIENTE: authenticated VWO candidate coverage and independent reconciliation; EEM remains frozen and unresolved.]**
+
+
+## Twelve Data authenticated VWO diagnostic — 2026-12-09 (run 25)
+
+Manual authenticated workflow [run 25](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48262716183) completed with **failure** overall. Authentication succeeded; offline tests passed **16/16**. The replacement-candidate probe itself reports VWO as clean under the current coverage checks: 4,784 rows, 4,784 valid OHLC rows, 0 invalid rows, 0 duplicate dates, first valid date 2007-12-03, latest bar 2026-12-08 (1 calendar day old), USD metadata, no response-cap hit, and `coverage_pass: true`.
+
+The overall failure is not caused by VWO. The frozen-universe gate still rejects EEM: 6,379 valid rows but **1,615 duplicate dates**, first valid date 2008-01-02, latest 2026-12-08, and `coverage_pass: false`. The computed ETF common start remains 2008-01-02 and `expected_etf_common_window_pass: false`. Thus this run establishes VWO as a promising diagnostic candidate only; it does NOT approve Twelve Data Basic, authorize replacing EEM, or change the frozen 19-ETF universe. VWO tracks FTSE rather than MSCI, and still requires independent OHLC reconciliation, split-adjustment review, licensing verification, and explicit user approval before any universe change. Do not backtest or persist a production snapshot from this run.
+
+Files changed in this step: `README.md` only. No code, tests, strategy, dependencies, or Render configuration changed. **[PENDIENTE: investigate EEM duplicate dates and common-window gate; independently reconcile VWO OHLC and licensing before considering a replacement or provider approval.]**
