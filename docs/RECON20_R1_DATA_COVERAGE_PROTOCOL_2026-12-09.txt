@@ -108,3 +108,14 @@ BTC is always reported as its own calendar class. A synchronized ETF/BTC decisio
 8. Only then request separate user authorization for a named RECON-20 research stage/backtest.
 
 No backtest, portfolio construction, strategy ranking, Twelve Data approval, EEM reinstatement, IEMG addition to Master-20, or Phase 2 allocation change is authorized by R1.
+
+
+9. PRIVATE RESEARCH DATA HANDLING CLARIFICATION — 2026-12-09
+-----------------------------------------------------------
+The user clarified that RECON-20 R1 data and outputs are for private research and will not be published or redistributed. Therefore, a provider licence restricted to personal/internal research is not disqualified merely because this research repository contains public code and governance documentation.
+
+This clarification does not waive the provider's contractual limits. Raw market bars, vendor responses, credentials, and non-public derived outputs must remain outside the public repository, public Actions logs, and public artifacts. Keep only metadata-only diagnostics (coverage counts, dates, pass/fail states, fingerprints that do not expose prices) in the public research record. Any private retention must comply with the provider's storage, retention, and personal-use terms. No data may be shared with another person or organization where the licence prohibits it.
+
+Tiingo is now the preferred no-payment candidate for a bounded authenticated entitlement/coverage diagnostic, subject to the existing R1 gates. The repository already contains a GitHub Actions workflow expecting the repository secret TIINGO_API_KEY. The secret value cannot be inspected through the repository connection; the workflow itself will fail safely if it is absent. The current workflow is a coverage probe only, not approval of Tiingo or eligibility for backtesting.
+
+The user has not yet explicitly authorized launching the authenticated request in this turn. Until that authorization is given, do not dispatch the workflow or retrieve market data. The workflow's frozen symbol list must reflect the current Master-20: 19 ETFs including VWO (not quarantined EEM) plus BTC/USD. The first probe may test endpoint entitlement and returned daily-row counts from 2021-12-09; it does not replace the full R1 validator, calendar checks, adjustment reconciliation, or independent OHLC comparison.
