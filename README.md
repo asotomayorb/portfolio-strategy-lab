@@ -610,3 +610,20 @@ Validation: Tiingo workflow push run [48309948434](https://github.com/asotomayor
 Files modified: `.github/workflows/tiingo-coverage.yml`, `docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt`, `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, and `README.md`. No API request, market-data retrieval, raw-data persistence, backtest, strategy/universe change, dependency change, or Render configuration change occurred.
 
 **[PENDIENTE: obtain explicit authorization to dispatch the authenticated Tiingo coverage probe; verify whether TIINGO_API_KEY is configured; inspect all 20 instrument endpoint/history responses privately; then implement the complete R1 validator and independent OHLC/split reconciliation before requesting any backtest authorization.]**
+
+
+## RECON-20 R1 — Tiingo history start corrected before authenticated probe — 2026-12-09
+
+The user flagged that the previous Tiingo request start (2021-12-09) contradicted the agreed long-history research window. Corrected the authenticated diagnostic request to **2007-01-01**, intentionally earlier than the expected 2007-2008 ETF common window so the response can reveal each instrument's actual earliest returned bar rather than truncating the query at the intended comparison start. The diagnostic now records first and last valid daily OHLC dates alongside row counts, without printing or persisting prices.
+
+Master-20 symbol membership remains fixed at 19 ETFs (VWO, not quarantined EEM) plus BTC/USD. BTC remains a separate 24/7 series; its first valid date and actual returned coverage must be reported independently and must not be interpreted against the ETF exchange-calendar start. No pre-inception history may be synthesized.
+
+Validation: Tiingo workflow push run [48310984298](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48310984298) completed successfully with the offline tests passing. The later run [48310990557](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48310990557) also passed the Tiingo unit-test step; as a push-triggered run, its API-secret and authenticated-request steps were skipped. Thus neither run confirms that the secret exists or that Tiingo can return data back to 2007. The broader test run [48310991622](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48310991622) was still queued/in progress when recorded.
+
+The user explicitly authorized the authenticated diagnostic. However, the connected GitHub Actions interface available in this session supports inspecting workflows/runs but does not expose the workflow-dispatch write operation. No authenticated request was launched by this assistant. The workflow is ready for manual dispatch from [Tiingo market-data coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/tiingo-coverage.yml) → **Run workflow** on `main`; it will use the repository secret `TIINGO_API_KEY` if configured. Do not enter or expose the token in chat.
+
+Important entitlement caveat: the previously reviewed Tiingo Starter documentation advertises five years of ETF history. Requesting `startDate=2007-01-01` does not override the account's entitlement. The authenticated response must establish whether the existing key has expanded history access or returns only a recent window. If history is capped near 2021, Tiingo cannot independently validate the agreed 2007-2008-to-present ETF window under that entitlement. Report actual first/last dates per symbol and preserve shorter histories; BTC is assessed separately.
+
+Files modified: `.github/workflows/tiingo-coverage.yml`, `scripts/validate_tiingo_coverage.py`, `tests/test_tiingo_coverage.py`, and `README.md`. No market data was retrieved, no provider was approved, no backtest was run, and no Render configuration changed.
+
+**[PENDIENTE: manually dispatch the authorized Tiingo workflow; verify secret availability and actual per-symbol history bounds from 2007-01-01; assess whether the existing entitlement covers the agreed historical window before any independent reconciliation or backtest.]**
