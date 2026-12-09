@@ -24,6 +24,11 @@ ETF_SYMBOLS = (
 )
 BTC_SYMBOL = "BTC/USD"
 ETF_START_DATE = "2007-12-01"
+# Keep each response below the provider's 5,000-record ceiling.
+ETF_WINDOWS = (
+    ("2007-12-01", "2016-12-31"),
+    ("2017-01-01", None),
+)
 BTC_WINDOWS = (
     ("2010-01-01", "2018-12-31"),
     ("2019-01-01", None),
@@ -121,6 +126,7 @@ def _summarize_symbol(
     requested_start: str,
     requested_end: str | None,
     request_count: int,
+    response_cap_hit: bool = False,
 ) -> dict[str, Any]:
     valid = _valid_ohlc_rows(raw_values)
     dates = sorted(str(row["datetime"])[:10] for row in valid)
@@ -131,6 +137,12 @@ def _summarize_symbol(
     age_days = None
     if latest_date:
         age_days = (datetime.now(timezone.utc).date() - date.fromisoformat(latest_date)).days
+    currency = str(meta.get("currency", "")).strip().upper()
+    currency_quote = str(meta.get("currency_quote", "")).strip().upper()
+    crypto_quote_is_usd = symbol == BTC_SYMBOL and currency_quote in {
+        "USD", "US DOLLAR", "US DOLLAR (USD)"
+    }
+    currency_pass = currency == "USD" or crypto_quote_is_usd
     return {
         "symbol": symbol,
         "requested_start": requested_start,
@@ -144,11 +156,13 @@ def _summarize_symbol(
         "latest_bar_date": latest_date,
         "latest_bar_age_calendar_days": age_days,
         "exchange_timezone": meta.get("exchange_timezone"),
-        "currency": meta.get("currency"),
-        "currency_pass": str(meta.get("currency", "")).upper() == "USD",
+        "currency": "USD" if currency_pass else meta.get("currency"),
+        "currency_metadata": meta.get("currency") or meta.get("currency_quote"),
+        "currency_pass": currency_pass,
         "instrument_type": meta.get("type"),
+        "response_cap_hit": response_cap_hit,
         "ohlc_adjustment": "split-adjusted; dividends excluded (adjust=splits)",
-        "coverage_pass": bool(valid) and duplicates == 0 and str(meta.get("currency", "")).upper() == "USD",
+        "coverage_pass": bool(valid) and duplicates == 0 and currency_pass and not response_cap_hit,
     }
 
 
@@ -157,13 +171,17 @@ def check_symbol(symbol: str, token: str, start_date: str = ETF_START_DATE) -> d
     meta: dict[str, Any] = {}
     requests_made = 0
     try:
-        windows = BTC_WINDOWS if symbol == BTC_SYMBOL else ((start_date, None),)
+        windows = BTC_WINDOWS if symbol == BTC_SYMBOL else (
+            ETF_WINDOWS if start_date == ETF_START_DATE else ((start_date, None),)
+        )
+        response_cap_hit = False
         for window_start, window_end in windows:
             payload = _get_json(_request_params(symbol, window_start, window_end), token)
             requests_made += 1
             values = payload.get("values")
             if not isinstance(values, list):
                 raise ProviderRequestError("response has no values array")
+            response_cap_hit = response_cap_hit or len(values) >= MAX_RECORDS_PER_REQUEST
             if not meta:
                 candidate = payload.get("meta")
                 meta = candidate if isinstance(candidate, dict) else {}
@@ -175,6 +193,7 @@ def check_symbol(symbol: str, token: str, start_date: str = ETF_START_DATE) -> d
             windows[0][0],
             windows[-1][1],
             requests_made,
+            response_cap_hit,
         )
     except ProviderRequestError as exc:
         return {
@@ -243,7 +262,7 @@ def main() -> int:
             "Coverage metadata only; raw OHLC bars and API credentials are not printed or persisted.",
             "Daily OHLC is requested with adjust=splits: split-adjusted, dividend-unadjusted, suitable for range/ATR calculations subject to validation.",
             "Total-return/dividend-adjusted data is a separate series and is not requested by this probe.",
-            "ETF history is requested from the common study start; BTC is split into two windows because a single response is capped at 5,000 records.",
+            "ETF and BTC histories are split into bounded windows to avoid silent 5,000-record truncation; any individual response at the cap fails closed.",
             "The Basic plan advertises 8 API credits/minute and 800/day; requests are paced at 8.5 seconds.",
             "Personal/internal non-display use only; do not publish raw provider data or expose it in a public app.",
             "A coverage pass does not validate cross-provider price accuracy, point-in-time universe survivorship, commercial licensing, or live execution quotes.",
