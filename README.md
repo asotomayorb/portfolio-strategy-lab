@@ -365,3 +365,13 @@ Corrective changes were made without changing the frozen universe or study defin
 **Next action:** manually rerun [Twelve Data Basic historical coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/twelve-data-coverage.yml) on the corrected main branch. Confirm 20/20 pass, common ETF start, freshness, zero duplicates/invalid rows, explicit BTC/USD quote currency and no response at the 5,000-row cap. If EEM still reports duplicates after partitioning, investigate provider data quality; do not deduplicate silently. Then reconcile split-adjusted OHLC against an independent source and known split events before acquiring an immutable private snapshot. No raw bars were downloaded or persisted, no backtests were run, and no provider is approved yet.
 
 Files changed in this step: `scripts/validate_twelve_data_coverage.py`, `tests/test_twelve_data_coverage.py`, `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`, and `README.md`. No dependencies, strategy logic, or Render configuration changed. Status: **[PENDIENTE: authenticated rerun of the corrected Twelve Data probe and independent OHLC reconciliation]**.
+
+
+## Twelve Data technical checkpoint — 2026-12-09
+The user approved a checkpoint for the corrected Twelve Data coverage validator and its 14 passing offline tests. This checkpoint covers only the technical correction; it does NOT approve Twelve Data as a historical-data provider.
+
+The corrected authenticated workflow was manually dispatched as run 18 (48258908224) on 2026-12-09. At the time of this README update, authentication and all 14 offline tests had passed, while the authenticated historical-coverage job was still running. No coverage result is inferred before that job completes.
+
+Files covered by the technical checkpoint: scripts/validate_twelve_data_coverage.py, tests/test_twelve_data_coverage.py, docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt, and README.md. No strategy, backtest, dependency, or Render configuration was changed.
+
+[COMPLETED: technical validator correction checkpoint recorded; PENDING: inspect terminal result of authenticated run 18 and independently reconcile OHLC coverage before any provider approval.]
