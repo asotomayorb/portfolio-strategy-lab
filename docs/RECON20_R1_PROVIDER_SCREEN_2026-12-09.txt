@@ -294,3 +294,29 @@ The user clarified that RECON-20 data and outputs at this stage will not be publ
 The repository already contains a Tiingo Actions workflow that reads the secret TIINGO_API_KEY. The connected repository interface cannot reveal whether that secret is configured or read its value. The workflow's explicit secret check will determine availability when manually launched.
 
 The workflow symbol list was aligned to the current Master-20: VWO replaces EEM; BTC/USD remains a separate crypto instrument. The probe is configured to request daily history from 2021-12-09 in addition to its reference-price entitlement checks. This is only a bounded endpoint/coverage diagnostic: it does not establish complete daily-session coverage, adjustment correctness, split reconciliation, or R1 eligibility. No authenticated request has been launched and no market data has been retrieved in this update. Explicit user authorization is still required before dispatch.
+
+13. CORRECTION — TIINGO STARTER EOD HISTORY DEPTH — 2026-12-09
+----------------------------------------------------------------
+A re-check of Tiingo's current official pricing and EOD product pages found that the earlier five-year Starter EOD-history interpretation was incorrect.
+
+Official sources:
+- Individual pricing: https://www.tiingo.com/pricing
+- EOD product/history and fields: https://www.tiingo.com/products/end-of-day-stock-price-data
+- EOD API documentation: https://www.tiingo.com/documentation/end-of-day
+
+The current pricing table explicitly lists **30+ years under “Price History Covered” for both Starter and Power**. The separate “History: 5 Years” row is nested under **Fundamental Data Covered**, not EOD price history. Tiingo's EOD product page separately advertises maximum available listed-ticker history (60+ years in its product summary) and raw plus adjusted OHLC, volume, dividends and splits. Actual first dates remain instrument-specific and must be measured; advertised maximum coverage is not a guarantee for every ETF in Master-20.
+
+Implications:
+- Withdraw the prior conclusion that Tiingo Starter is capped at five years of ETF EOD prices and therefore cannot cover the 2007-2008 research window. That conclusion was based on a misreading of the pricing table.
+- Tiingo Starter is now the first no-payment candidate to test for **full-history ETF EOD coverage from 2007-01-01**, subject to actual per-symbol results, endpoint entitlement, adjusted-OHLC semantics, crypto coverage and internal-use licence.
+- The separate Tiingo Crypto Free claim of 11+ years remains a distinct product/endpoint entitlement question; BTC/USD must be measured separately and aligned to a declared UTC daily boundary.
+- This correction does not approve Tiingo, validate the API key, establish complete 20-instrument coverage, or authorize a backtest. The already prepared authenticated probe must report first/last valid OHLC dates per instrument from 2007-01-01.
+- Twelve Data daily documentation also says daily history generally extends to the first trading date for most symbols, but Twelve Data Basic remains NOT APPROVED pending full Master-20 quality checks. The prior EEM duplicate/conflicting-OHLC finding remains evidence of a data-quality defect for EEM; EEM is not in the current Master-20. Basic's published plan comparison also does not include the Dividends/Splits features listed on paid Grow/Pro tiers, so adjusted-OHLC and corporate-action semantics need particular scrutiny before use.
+
+Updated practical decision:
+1. **Do not switch to Twelve Data merely because of the supposed Tiingo five-year cap; that cap was misattributed.**
+2. Run the already authorized Tiingo coverage workflow from 2007-01-01 and inspect actual per-symbol history bounds, especially VWO, fixed-income ETFs, and BTC/USD separately.
+3. Keep Twelve Data as a secondary candidate only if a separately authorized, non-EEM Master-20 diagnostic demonstrates clean dates/OHLC, no duplicates or truncation, and acceptable adjustment/corporate-action semantics.
+4. Compare the two providers on identical instruments and overlapping dates; neither is approved until R1's independent reconciliation, calendar, licence and metadata gates pass.
+
+No API request, market-data retrieval, subscription, provider approval, raw-data storage, backtest, strategy/universe change, dependency change or Render change occurred in this correction.
