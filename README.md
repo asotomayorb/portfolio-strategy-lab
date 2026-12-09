@@ -527,3 +527,18 @@ No subscription, API key, provider retrieval, raw data persistence, backtest, or
 The existing Actions run [48302148854](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48302148854) remains in progress. The offline pytest step, Phase 1 robustness, walk-forward, parameter/universe sensitivity, cost/slippage sensitivity and external-universe validation steps are complete; statistical bootstrap is still running, followed by artifact uploads. This workflow is the legacy Phase 1 workflow and is not validation of a new R1 validator.
 
 Files added/modified in this provider-screen step: `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt` (new), `docs/README_RESEARCH_MAP.txt`, and `README.md`. No strategy code, historical protocol/result, portfolio allocation, dependencies, production data, or Render configuration changed. **[PENDIENTE: obtain written licensing clarification and ticker-level coverage evidence; implement and validate R1 schema/tests before any new data retrieval or backtest.]**
+
+
+## RECON-20 R1 — EODHD vs Twelve Data provider decision review — 2026-12-09
+
+The provider comparison was revisited against current official pricing and licensing documentation. **Operational recommendation: stop spending further effort trying to qualify Twelve Data Basic as the primary Master-20 historical source; prioritize EODHD's paid EOD Historical All-World plan for a private R1 validation, subject to coverage and licensing gates.** This is a candidate priority, not provider approval or authorization to subscribe/retrieve data.
+
+Reasons:
+- Twelve Data's authenticated Basic history test exposed unresolved EEM duplicate-date defects, including 604 groups with conflicting OHLC. The provider remains NOT APPROVED; preserve diagnostics and do not deduplicate or use it as the primary source.
+- EODHD's free tier is inadequate for the target history (one year in the prior authenticated test), but its paid EOD Historical All-World plan currently advertises 30+ years of EOD data for global ETFs and crypto, at USD 19.99/month (monthly billing) / USD 199/year. Actual history is ticker-dependent and must be verified across all 20 instruments before purchase or use.
+- EODHD explicitly permits an individual's private quantitative research, backtesting and cross-provider quality checks under personal use, provided neither data nor results are shared. The public repository creates a separate restriction: derived rankings, signals and backtest statistics must not be published under a personal plan without a licensing assessment. Keep vendor bars and derived outputs private unless the applicable licence explicitly permits publication.
+- The EODHD provider screen remains subject to symbol mapping (especially BTC/USD), native calendar, OHLC adjustment/split semantics, history coverage, source lineage and independent split-event reconciliation.
+
+No subscription, API key, authenticated retrieval, data persistence, backtest, provider approval, strategy change or Render change was made. Existing RECON-20 R1 protocol and Master-20 universe remain unchanged.
+
+Files modified: `README.md` only. **[PENDIENTE: decide whether to authorize a paid EODHD sample/coverage validation under a private-results workflow; verify ticker-level coverage and adjustment methodology before any subscription or retrieval.]**
