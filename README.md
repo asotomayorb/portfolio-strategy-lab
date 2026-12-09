@@ -422,3 +422,15 @@ Files changed in this step: `README.md` only. No code, tests, strategy, dependen
 Validation: Twelve Data push run [48264823427](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48264823427) passed **18/18 offline tests**. The authenticated job was correctly skipped on push; a new manual dispatch is required to obtain the per-window EEM diagnostic. Previous authenticated result remains: EEM has 1,615 duplicate dates and fails its symbol gate. VWO remains clean at the coverage-metadata level, but still requires independent OHLC reconciliation, split-adjustment review, licensing verification, and explicit approval before any universe change. Twelve Data remains NOT APPROVED; do not backtest or persist production data.
 
 Files modified in this follow-on: `scripts/validate_twelve_data_coverage.py`, `tests/test_twelve_data_coverage.py`, `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`, and `README.md`. No strategy, portfolio universe, dependencies, or Render configuration changed. **[PENDIENTE: manually dispatch authenticated coverage to inspect EEM's per-window duplicate distribution; then reconcile VWO/EEM OHLC independently and review licensing before any provider or universe decision.]**
+
+## Twelve Data authenticated rerun — EEM duplicates persist in both windows — 2026-12-09
+
+Manual authenticated workflow [run 48294113835](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48294113835) completed with failure. The authenticated-coverage job failed; offline-tests succeeded. The corrected common-start gate now passes: `etf_common_start` = 2008-01-02 and `expected_etf_common_window_pass` = true. All latest bars are within the freshness limit.
+
+EEM remains the sole identified blocker in the frozen ETF panel: 6,379 valid OHLC rows, zero invalid rows, but 1,615 excess rows on repeated dates. The new per-window diagnostics localize the issue to BOTH provider responses:
+- 2007-12-01 through 2016-12-31: 3,052 valid rows, 785 excess duplicate rows, first/last dates 2008-01-02 / 2016-12-30.
+- 2017-01-01 onward: 3,327 valid rows, 830 excess duplicate rows, first/last dates 2017-01-03 / 2026-12-08.
+
+The diagnostic field `duplicate_dates` counts excess rows beyond one row per date, not the number of distinct affected dates. The current report does not yet distinguish exact repeated OHLC bars from conflicting OHLC values on the same date; do not deduplicate or accept these rows until that distinction is tested. VWO continues to pass coverage separately (4,784 valid rows, zero invalid/excess duplicate rows, first date 2007-12-03, latest 2026-12-08), but remains diagnostic-only and is not an approved EEM substitute. The 19-ETF universe remains frozen; Twelve Data remains NOT APPROVED. No backtests or production snapshots are authorized.
+
+Files changed in this step: `README.md` only. No code, tests, strategy, dependencies, or Render configuration changed. **[PENDIENTE: determine whether EEM repeated dates contain identical or conflicting OHLC bars without exposing raw prices; independently reconcile candidate OHLC and review Twelve Data licensing before any provider or universe decision.]**
