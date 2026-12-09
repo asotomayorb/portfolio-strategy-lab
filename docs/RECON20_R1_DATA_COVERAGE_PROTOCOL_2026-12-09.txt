@@ -1,0 +1,110 @@
+RECON-20 / R1 — MASTER-20 DATA COVERAGE AND ELIGIBILITY PROTOCOL
+Date: 2026-12-09
+Protocol ID: RECON20-R1-2026-12-09
+Status: [PENDIENTE: independent source selection, licensing review and offline validator implementation]
+Parent: docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt
+
+1. PURPOSE / NON-GOALS
+----------------------
+R1 establishes a reproducible per-instrument coverage and eligibility inventory for the Master-20 universe. It is a data-integrity gate, not a strategy test. It must not calculate or rank investment performance, construct optimized portfolios, or authorize backtests.
+
+R1 is prospective. It does not rewrite historical Phase 1/1B/2 datasets, results, or protocols. EEM remains quarantined. Twelve Data Basic remains NOT APPROVED. Existing VWO/IEMG diagnostics are evidence only for the specific provider checks previously performed; they do not satisfy independent validation or licensing requirements.
+
+2. FROZEN INSTRUMENT REGISTER
+-----------------------------
+The R1 register contains exactly these 20 instruments:
+
+SPY, IWM, EFA, VWO, QQQ, VTV, XLE, SHY, IEF, TLT, TIP, AGG, LQD, HYG, EMB, GLD, DBC, VNQ, BIL, BTC/USD.
+
+BTC/USD is one instrument and is not an ETF. EEM and IEMG are not members of the Master-20 register: EEM is quarantined; IEMG is an optional EM proxy for the separately registered Phase 2E sensitivity only.
+
+3. REQUIRED METADATA RECORD
+---------------------------
+One record per instrument and data-source/version pair must include:
+
+Identity:
+- canonical_symbol, provider_symbol, instrument_name, instrument_type, asset_class, sub_class, benchmark_or_index, issuer, listing_exchange (if applicable), quote_currency, base_currency (if applicable).
+- For BTC: market/source identifier, pair convention, venue/aggregation method, and explicit USD quote.
+
+Calendar:
+- exchange_timezone or UTC, native_calendar, session_definition, daily_bar_timestamp_convention, holiday/weekend behavior.
+- BTC must explicitly declare 24/7 calendar and daily boundary/timezone. Do not assume ETF session equivalence.
+
+History:
+- provider_first_available_date, first_valid_ohlc_date, last_valid_ohlc_date, requested_start/end, effective_start/end, expected_sessions, observed_sessions, missing_session_count, missing_session_dates summary, duplicate_date_groups, identical_duplicate_excess_rows, conflicting_duplicate_date_groups, invalid_ohlc_rows, null_rows, response_cap_or_truncation flag.
+- Report all date fields in ISO 8601 YYYY-MM-DD; timestamps include timezone.
+
+Price convention / actions:
+- raw_or_adjusted, split_adjustment, dividend_adjustment, total_return_flag, currency_conversion_method, corporate_action_source, split_event_reconciliation_status.
+- A split-adjusted OHLC series is not a dividend-adjusted total-return series. Never label one as the other.
+
+Provenance / permissions:
+- provider, endpoint/product, retrieval_timestamp_utc, request_window(s), provider_plan, data_version_or_snapshot_id, transformation_version, content_hash/fingerprint, licence_name/version, permitted_internal_research, permitted_storage, permitted_derived_outputs, redistribution_allowed, attribution_required, retention_limit, approval_status.
+- Do not store API keys or raw licensed market bars in public artifacts.
+
+Validation:
+- schema_version, validator_version, validation_timestamp_utc, validation_status, failed_checks, reviewer_notes, independent_source, overlap_start/end, overlap_observation_count, OHLC_comparison_method, split_event_sample, discrepancy_summary_without_public_raw_prices.
+
+4. VALIDATION RULES
+-------------------
+Hard failures:
+- unresolved symbol identity, non-USD quote where USD comparability is required, malformed or non-positive OHLC, high/low ordering violations, duplicate dates (including exact duplicates), conflicting duplicate OHLC, response truncation, unexplained missing sessions, stale latest bar beyond the pre-registered freshness threshold, invalid calendar/timestamp semantics, or missing permission for intended research/storage.
+- No silent deduplication, arbitrary row selection, interpolation of OHLC, synthetic pre-inception history, or price carry-forward represented as executable.
+- If the provider's adjustment convention cannot be established, mark INELIGIBLE pending clarification.
+
+Independent reconciliation:
+- For each ETF, compare a pre-registered sample of overlapping daily OHLC observations with an independent source using the same split-adjustment convention. Include all available representative split events in the overlap and test continuity around the event.
+- For BTC/USD, compare on an explicitly aligned UTC daily boundary and disclose differences in venue/index construction; do not demand exact equality across distinct venues.
+- Pre-register numeric tolerances only after source precision and methodology are documented. Do not invent tolerances from observed discrepancies.
+- A mismatch is not repaired by choosing whichever source appears more plausible; investigate methodology or reject the series.
+
+Calendar / coverage:
+- Calculate observed-vs-expected sessions using the instrument's native calendar. For ETFs, use the relevant exchange calendar. For BTC, use all calendar days under the chosen UTC boundary.
+- Publish both native-history coverage and any common-window coverage. Never hide short histories by reporting only the common window.
+- The comparable-core membership is computed from pre-registered eligibility criteria and date coverage, not performance.
+
+5. ELIGIBILITY STATES
+---------------------
+APPROVED_FOR_R1_INVENTORY — metadata is complete and permitted; does not imply approved for backtesting.
+ELIGIBLE_FOR_BACKTEST_REVIEW — all data-quality, independent reconciliation, calendar, currency, adjustment and licensing gates pass; still requires a separate protocol-specific authorization before any backtest.
+PROVISIONAL — initial coverage checks pass but one or more independent validation or licensing gates remain.
+INELIGIBLE — one or more hard failures.
+QUARANTINED — known unresolved data defect; no use in active data panels.
+
+Initial known states:
+- EEM: QUARANTINED.
+- VWO: PROVISIONAL; coverage metadata previously passed Twelve Data diagnostic, but independent OHLC/split validation and licensing remain incomplete.
+- IEMG: PROVISIONAL diagnostic candidate only; authenticated coverage and independent validation remain pending.
+- Other Master-20 assets: NOT YET ASSESSED under this new R1 protocol. Historical coverage in another study does not automatically confer R1 eligibility.
+- Twelve Data Basic: NOT APPROVED as a provider for this study.
+
+6. COMPARABILITY PANELS GENERATED BY R1
+---------------------------------------
+R1 outputs three inventories, not performance portfolios:
+A. Master-20 status register: all 20 instruments with state and reason.
+B. Comparable-core candidates: eligible instruments grouped by common compatible price convention, currency and calendar/window.
+C. Asset-class inventory: equity subgroups, fixed income subgroups, real assets, cash-like bills and crypto.
+
+BTC is always reported as its own calendar class. A synchronized ETF/BTC decision schedule, if ever needed, is a later pre-registered research design and not an R1 transformation.
+
+7. REQUIRED ARTIFACTS
+--------------------
+- Machine-readable instrument register (versioned CSV or JSON) with one row/object per instrument and source version.
+- Per-instrument validation summary; no raw licensed OHLC in public artifacts.
+- Aggregate coverage matrix with eligibility state and failed-gate reasons.
+- Reproducible validator and offline tests for schema, ticker membership, duplicate rejection, OHLC validation, calendar metadata, no synthetic prehistory, and licence-gate fail-closed behavior.
+- Data fingerprint and run manifest for every authenticated retrieval.
+- Documentation of source methodology and independent comparison sample.
+
+8. EXECUTION ORDER / AUTHORIZATION
+----------------------------------
+1. Review and approve candidate independent data source(s), their adjustment semantics and licence terms before fetching comparison data.
+2. Implement schema and offline tests using synthetic fixtures only; do not use synthetic market history as research input.
+3. Validate the validator in CI.
+4. Obtain explicit permission for any authenticated provider retrieval and ensure secrets are available only through repository Actions secrets.
+5. Run coverage diagnostics only after steps 1-4; keep raw bars transient/private and never publish them.
+6. Reconcile all 20 instruments against the independent source, including split events; report exceptions and per-asset effective histories.
+7. Freeze the final R1 register, source fingerprints and eligibility states.
+8. Only then request separate user authorization for a named RECON-20 research stage/backtest.
+
+No backtest, portfolio construction, strategy ranking, Twelve Data approval, EEM reinstatement, IEMG addition to Master-20, or Phase 2 allocation change is authorized by R1.
