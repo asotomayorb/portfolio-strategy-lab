@@ -446,3 +446,15 @@ Implemented a metadata-only diagnostic in `scripts/validate_twelve_data_coverage
 The new changes have not yet been validated by a completed GitHub Actions test run. Next: verify the push-triggered offline suite; if it passes, manually dispatch the authenticated Twelve Data workflow and inspect EEM's new per-window identity counts. Even if all duplicates prove identical, do not deduplicate or accept EEM without an explicit, documented provider-data policy and independent reconciliation. VWO remains diagnostic-only and requires independent OHLC/split reconciliation, licensing review, and explicit user approval before replacing EEM.
 
 Files changed: `scripts/validate_twelve_data_coverage.py`, `tests/test_twelve_data_coverage.py`, `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`, and `README.md`. No strategy definitions, frozen universe, dependencies, Render configuration, or production data changed. **[PENDIENTE: validate new offline tests in GitHub Actions, then run authenticated duplicate-identity diagnostics and reconcile candidate OHLC/licensing.]**
+
+
+
+## EEM duplicate OHLC identity diagnostic — offline validation passed — 2026-12-09
+
+The diagnostic implementation from commit `cc1750adf0174b60857063557b159afbac0dce74` was validated by the push-triggered Twelve Data workflow [run 36](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48297773294). The offline job completed successfully: **20/20 tests passed** in 0.14 seconds. The authenticated-coverage job was skipped, as expected for a push event; this run provides no new market-data result.
+
+The new tests verify classification of identical versus conflicting OHLC duplicates, symbol/window aggregate reporting, and that diagnostic output contains counts rather than price fields. The strict duplicate rejection gate remains unchanged. No deduplication, data approval, universe change, backtest, or production snapshot is authorized.
+
+Next required action: manually launch [Twelve Data Basic historical coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/twelve-data-coverage.yml) from GitHub Actions → Run workflow on the latest main branch. The connected GitHub integration can inspect Actions but cannot dispatch this manual workflow. After completion, inspect EEM's whole-symbol and per-window counts for identical-OHLC excess rows versus conflicting duplicate-date groups. Regardless of the outcome, keep EEM rejected until a documented provider-data policy and independent OHLC reconciliation are complete. VWO remains diagnostic-only.
+
+Files modified in this step: `README.md` only. No strategy, provider settings, dependencies, Render configuration, or production data changed. **[PENDIENTE: authenticated Twelve Data duplicate-identity run and independent OHLC/licensing reconciliation.]**
