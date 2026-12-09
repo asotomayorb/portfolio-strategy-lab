@@ -6,6 +6,7 @@ import csv
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,8 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 API_ROOT = "https://api.tiingo.com"
 DEFAULT_ALLOCATION = ROOT / "portfolio_allocation.csv"
+MIN_REQUEST_INTERVAL_SECONDS = 6.0
+_LAST_REQUEST_MONOTONIC: float | None = None
 
 
 def load_market_symbols(path: Path = DEFAULT_ALLOCATION) -> tuple[list[str], str]:
@@ -35,6 +38,13 @@ def load_market_symbols(path: Path = DEFAULT_ALLOCATION) -> tuple[list[str], str
 
 
 def _get_json(path: str, token: str, timeout: int = 20) -> Any:
+    """Issue sequential requests with conservative pacing to avoid provider 429s."""
+    global _LAST_REQUEST_MONOTONIC
+    now = time.monotonic()
+    if _LAST_REQUEST_MONOTONIC is not None:
+        wait = MIN_REQUEST_INTERVAL_SECONDS - (now - _LAST_REQUEST_MONOTONIC)
+        if wait > 0:
+            time.sleep(wait)
     request = Request(
         API_ROOT + path,
         headers={
@@ -44,8 +54,11 @@ def _get_json(path: str, token: str, timeout: int = 20) -> Any:
         },
         method="GET",
     )
-    with urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read().decode("utf-8"))
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read().decode("utf-8"))
+    finally:
+        _LAST_REQUEST_MONOTONIC = time.monotonic()
 
 
 def _first_record(payload: Any) -> dict[str, Any]:
