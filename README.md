@@ -330,3 +330,10 @@ Free-provider comparison: Tiingo Starter has a five-year history allowance and r
 A one-time Tiingo follow-up check is scheduled for approximately 2026-12-09 04:08 Chile time (07:08 UTC), after the last rate-limited run at 05:58:23 UTC. The connected GitHub integration can inspect Actions but cannot dispatch workflow_dispatch; if no authenticated run exists at that time, the user will be prompted to launch Actions -> Tiingo market-data coverage -> Run workflow manually. No push-based quota-consuming retry is configured.
 
 Phase 2 remains PROVISIONAL / BLOCKED for S3 engine revalidation. S0 and CASH-ONLY remain unexecuted. Do not start cross-asset backtests until the free provider's historical coverage, split-adjustment behavior, cross-source samples, licence and immutable private snapshot are validated. Phase 1C remains proposed only; Phase 3 remains blocked.
+
+
+## Tiingo post-reset check — 2026-12-09
+
+The hourly reset after the last rate-limited authenticated run has passed. Run 19 (workflow `.github/workflows/tiingo-coverage.yml`) finished at 2026-12-09 05:58:23 UTC; its log recorded HTTP 429 responses for all 20 frozen instruments (19 ETFs + BTCUSD), with 0/20 passing. The approximate one-hour reset point was 06:58:23 UTC.
+
+A repository Actions history review performed after that reset found no subsequent `workflow_dispatch` run for Tiingo. Later workflow executions were `push` events and, by design, ran offline tests only; they do not establish authenticated coverage. The user must manually launch [Tiingo market-data coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/tiingo-coverage.yml) using Actions → Run workflow. The connected GitHub integration can inspect runs but cannot dispatch `workflow_dispatch`. No retry, API request, or commit was generated to consume quota. Tiingo remains NOT APPROVED until all 20 instruments pass the unchanged positive-price and timezone-aware timestamp gate.
