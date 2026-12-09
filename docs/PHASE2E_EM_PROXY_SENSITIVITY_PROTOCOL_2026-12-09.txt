@@ -1,0 +1,43 @@
+PHASE 2E — EMERGING-MARKETS EXTERNAL-UNIVERSE REPLACEMENT SENSITIVITY
+Date: 2026-12-09
+Status: [PENDIENTE: data/licensing validation before execution]
+
+PURPOSE
+--------
+EEM was part of the original Phase 2E external-generalization universe. Twelve Data returned 1,615 duplicate-date excess rows, including 604 duplicate-date groups with conflicting OHLC. EEM is therefore quarantined; no deduplication or row selection is permitted.
+
+This is a prospective addendum to the external-universe test only. It does not rewrite the frozen Phase 2E protocol, historical results, or original EEM-based result. The original test remains a legacy result with a documented data-quality limitation. No result from this addendum may be represented as a rerun of the original frozen test.
+
+PROXY DESIGN
+------------
+The remaining 11 external tickers are unchanged:
+SPY, DIA, IWM, VGK, TLT, VNQ, XLV, XLP, XLU, XLI, HYG.
+
+Run three pre-registered variants over the same 2007-01-01 to 2026-09-24 window, with real inception/coverage differences and no synthetic prehistory:
+
+A. VWO proxy: 11 unchanged tickers + VWO. Equal weight across 12 tickers; 95% invested, 5% cash.
+B. IEMG proxy: 11 unchanged tickers + IEMG. Equal weight across 12 tickers; 95% invested, 5% cash.
+C. Dual-proxy: 11 unchanged tickers + VWO + IEMG. The emerging-markets sleeve remains exactly 1/12 of invested allocation and is split equally between VWO and IEMG; each of the 11 unchanged tickers retains 1/12. Total invested allocation is 95%, cash 5%.
+
+Rationale:
+- VWO tracks a FTSE emerging-markets index and provides a broad, long-history proxy.
+- IEMG tracks an MSCI emerging-markets IMI index, retaining MSCI-family exposure while broadening market-cap coverage.
+- The dual-proxy variant avoids letting the choice of one index provider determine the external-test result. It does not double the emerging-markets sleeve.
+- IEMG's later inception must remain visible; do not fabricate pre-inception data. Report coverage and effective sample for each variant.
+
+DATA / VALIDATION GATES
+-----------------------
+Before running:
+1. Validate VWO and IEMG OHLC independently against a second source on overlapping dates, including split-adjustment semantics and representative split events.
+2. Verify data-provider licensing and internal-research permissions. No raw vendor data in public artifacts.
+3. Reject duplicate dates, malformed OHLC and truncated responses; no silent cleaning.
+4. Use the same provider, price convention, calendar, costs, execution and engine for all three variants where possible. If data sources differ, explicitly disclose and do not compare as if identical.
+5. Preserve actual inception dates and report each symbol's first/last valid date.
+
+INTERPRETATION
+--------------
+- Compare the three variants separately; do not select whichever performs best.
+- Report coverage, common/effective dates, CAGR, Sharpe, Sortino and max drawdown.
+- This is external ETF generalization, not point-in-time survivorship-bias correction.
+- It does not change the Phase 2 development allocation (portfolio_allocation.csv), leave-one-asset-out universe, S1-S4 definitions, S0/CASH-ONLY benchmarks, or bootstrap sample.
+- No backtest is authorized until all data/licensing gates pass.
