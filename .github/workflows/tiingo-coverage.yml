@@ -30,5 +30,12 @@ jobs:
             echo "::error::Repository secret TIINGO_API_KEY is not configured."
             exit 2
           fi
-      - name: Validate current-price coverage (history is not requested)
-        run: python scripts/validate_tiingo_coverage.py
+      - name: Validate frozen cross-asset universe current-price coverage
+        run: |
+          python scripts/validate_tiingo_coverage.py \
+            --symbol SPY --symbol IWM --symbol EFA --symbol EEM \
+            --symbol QQQ --symbol VTV --symbol XLE \
+            --symbol SHY --symbol IEF --symbol TLT --symbol TIP \
+            --symbol AGG --symbol LQD --symbol HYG --symbol EMB \
+            --symbol GLD --symbol DBC --symbol VNQ --symbol BIL \
+            --symbol BTCUSD
