@@ -131,7 +131,7 @@ def _summarize_symbol(
     latest_date = unique_dates[-1] if unique_dates else None
     age_days = None
     if latest_date:
-        age_days = (date.today() - date.fromisoformat(latest_date)).days
+        age_days = (datetime.now(timezone.utc).date() - date.fromisoformat(latest_date)).days
     return {
         "symbol": symbol,
         "requested_start": requested_start,
@@ -146,9 +146,10 @@ def _summarize_symbol(
         "latest_bar_age_calendar_days": age_days,
         "exchange_timezone": meta.get("exchange_timezone"),
         "currency": meta.get("currency"),
+        "currency_pass": str(meta.get("currency", "")).upper() == "USD",
         "instrument_type": meta.get("type"),
         "ohlc_adjustment": "split-adjusted; dividends excluded (adjust=splits)",
-        "coverage_pass": bool(valid) and duplicates == 0,
+        "coverage_pass": bool(valid) and duplicates == 0 and str(meta.get("currency", "")).upper() == "USD",
     }
 
 
