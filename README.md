@@ -516,3 +516,14 @@ Files added/modified: `docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt`
 Current gates: choose/review an independent data source and its licence/adjustment semantics; then implement R1 schema and synthetic-fixture offline tests; validate CI; obtain separate authorization before authenticated retrieval; reconcile the full Master-20 and freeze eligibility. EEM remains quarantined, VWO provisional, IEMG diagnostic-only, other Master-20 assets not yet assessed under R1, and Twelve Data Basic remains NOT APPROVED. No strategy, historical protocol/result, Phase 2 allocation, dependency, production data or Render configuration changed.
 
 Files added/modified in this step: `docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt` (new), `docs/README_RESEARCH_MAP.txt`, and `README.md`. **[PENDIENTE: review independent-source licensing/methodology and implement/test R1 schema before any new data retrieval or backtest.]**
+
+
+## RECON-20 R1 — independent provider screen — 2026-12-09
+
+A public-documentation provider comparison is recorded in [docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt](docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt). No source is selected or approved. EODHD is the leading candidate for private validation, but its personal-use terms do not automatically permit public derived reports; written clarification is required. OHLC.io has useful adjustment/versioning and coverage metadata, but Developer has no crypto and only five years, while Pro has 15 years and internal-use rights; public derived-output permissions require clarification. Massive/Polygon publication is restricted without written permission. Automated Yahoo collection and Stooq remain unaccepted.
+
+No subscription, API key, provider retrieval, raw data persistence, backtest, or provider approval was initiated. Twelve Data Basic remains NOT APPROVED.
+
+The existing Actions run [48302148854](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48302148854) remains in progress. The offline pytest step, Phase 1 robustness, walk-forward, parameter/universe sensitivity, cost/slippage sensitivity and external-universe validation steps are complete; statistical bootstrap is still running, followed by artifact uploads. This workflow is the legacy Phase 1 workflow and is not validation of a new R1 validator.
+
+Files added/modified in this provider-screen step: `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt` (new), `docs/README_RESEARCH_MAP.txt`, and `README.md`. No strategy code, historical protocol/result, portfolio allocation, dependencies, production data, or Render configuration changed. **[PENDIENTE: obtain written licensing clarification and ticker-level coverage evidence; implement and validate R1 schema/tests before any new data retrieval or backtest.]**
