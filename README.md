@@ -580,3 +580,18 @@ The user asked to continue the no-payment source review without requiring them t
 No provider is approved. No account was connected, credentials/API keys were requested, market data were retrieved, subscriptions purchased, raw bars or derived metrics stored, or backtests run. R1 remains blocked at source/licensing selection. No strategy, universe, dependencies, or Render configuration changed.
 
 Files modified: `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, `README.md`. **[PENDIENTE: identify a permitted independent no-payment cross-check with verified ticker-level coverage; if none exists, retain the R1 block and compare the cost/licence trade-off for a limited paid validation rather than weakening the gate.]**
+
+## Checkpoint — RECON-20 R1 provider-screen review fixed — 2026-12-09
+
+**Checkpoint fixed at user request.** The documentary review is frozen in docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt (provider-screen checkpoint commit 5d9316cb9fcdca0de54fb32080d798915cad9714). This records the evaluated routes and current exclusions; it does not approve any provider, authorize market-data retrieval, or authorize a backtest.
+
+Refined no-payment assessment:
+- **Tiingo Starter + Tiingo Crypto Free** is the only current free candidate worth a bounded entitlement/coverage check. Starter advertises five years of ETF EOD history, 500 unique symbols/month and 1,000 requests/day; Crypto Free advertises 11+ years of EOD prices and aggregate OHLCV. Both are Internal Use Only. Exact symbol entitlement, BTC/USD daily boundary/aggregation, and ETF ticker coverage still need confirmation. It does not provide the full older ETF history required for Master-20.
+- **IBKR** remains conditional secondary corroboration only. Free TWS/on-platform data typically do not extend to API/off-platform access; historical API data typically requires the relevant subscriptions and can have symbol-specific history gaps.
+- **Twelve Data Basic** remains NOT APPROVED; EEM remains QUARANTINED due to conflicting duplicate OHLC. A Twelve Data non-EEM check is not independent validation.
+- **Alpha Vantage Free** is not a long-history solution: free compact output is limited to the latest 100 daily observations; full history and adjusted daily series are premium.
+- **OHLC.io Free** cannot cover Master-20; **TradingView** is excluded from automated ingestion and research calculations.
+
+Next action: before any ingestion or retrieval, establish Tiingo Starter/Crypto Free licence applicability to private research, exact Master-20 ticker availability, daily BTC/USD aggregation boundary and permitted retention/output handling. If no token is supplied/authorized, keep this as a documentation-only gate; do not request credentials in chat or infer access. Only after source and licence approval proceed to the R1 schema/offline-validator implementation, then separately authorized private retrieval. No backtest is authorized.
+
+No provider is approved. No account connection, API key, credentials, market data, raw OHLC or derived metrics were requested, retrieved or stored. No subscription, code, dependency, strategy, universe or Render configuration changed. Files modified: docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt, README.md. **[PENDIENTE: confirm Tiingo free ETF/Crypto endpoint entitlements, Master-20 ticker coverage, BTC daily boundary and internal-use licence before implementing ingestion or retrieving data.]**
