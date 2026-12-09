@@ -85,6 +85,30 @@ def _valid_ohlc_rows(payload: Any) -> int:
     return valid
 
 
+def _valid_ohlc_date_bounds(payload: Any) -> tuple[str | None, str | None]:
+    """Return first/last valid OHLC dates without exposing any market prices."""
+    if isinstance(payload, dict) and "priceData" in payload:
+        payload = payload["priceData"]
+    rows = payload if isinstance(payload, list) else [payload] if isinstance(payload, dict) else []
+    dates: list[str] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        try:
+            values = [float(row[k]) for k in ("open", "high", "low", "close")]
+            o, h, l, c = values
+            if not (all(v > 0 for v in values) and h >= max(o, l, c) and l <= min(o, h, c)):
+                continue
+            raw_date = row.get("date")
+            if not isinstance(raw_date, str):
+                continue
+            parsed = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+            dates.append(parsed.date().isoformat())
+        except (KeyError, TypeError, ValueError):
+            continue
+    return (min(dates), max(dates)) if dates else (None, None)
+
+
 def _positive(value: Any) -> bool:
     try:
         return float(value) > 0
@@ -133,7 +157,10 @@ def check_equity(ticker: str, token: str, start_date: str, include_history: bool
                 token,
             )
             rows = _valid_ohlc_rows(history)
+            first_date, last_date = _valid_ohlc_date_bounds(history)
             result["valid_daily_ohlc_rows"] = rows
+            result["first_valid_daily_date"] = first_date
+            result["last_valid_daily_date"] = last_date
             result["history_status"] = "available" if rows else "no_history_in_requested_window"
         except Exception as exc:
             result["valid_daily_ohlc_rows"] = 0
@@ -191,10 +218,12 @@ def check_crypto(pair: str, token: str, start_date: str, include_history: bool =
             })
             history = _get_json(f"/tiingo/crypto/prices?{hist_query}", token)
             history_record = _first_record(history)
-            rows = _valid_ohlc_rows(
-                history_record.get("priceData") if isinstance(history_record, dict) else None
-            )
+            crypto_history = history_record.get("priceData") if isinstance(history_record, dict) else None
+            rows = _valid_ohlc_rows(crypto_history)
+            first_date, last_date = _valid_ohlc_date_bounds(crypto_history)
             result["valid_daily_ohlc_rows"] = rows
+            result["first_valid_daily_date"] = first_date
+            result["last_valid_daily_date"] = last_date
             result["history_status"] = "available" if rows else "no_history_in_requested_window"
         except Exception as exc:
             result["valid_daily_ohlc_rows"] = 0
@@ -248,6 +277,7 @@ def main() -> int:
         "all_passed": bool(results) and all(row.get("coverage_pass") for row in results),
         "notes": [
             "REST current-price coverage probe only; WebSocket delivery/latency soak test remains separate.",
+            "The diagnostic requests history from the specified start date and reports first/last valid dates; provider entitlement may still cap the returned history.",
             "Historical OHLC requests are disabled by default; pass --include-history only when explicitly needed.",
             "Current reference-price availability gates symbol coverage; history length is informational and never a minimum eligibility requirement.",
             "Newly listed assets are reported with the history actually returned; 52-week indicators remain unavailable until sufficient observations exist.",
