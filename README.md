@@ -595,3 +595,18 @@ Refined no-payment assessment:
 Next action: before any ingestion or retrieval, establish Tiingo Starter/Crypto Free licence applicability to private research, exact Master-20 ticker availability, daily BTC/USD aggregation boundary and permitted retention/output handling. If no token is supplied/authorized, keep this as a documentation-only gate; do not request credentials in chat or infer access. Only after source and licence approval proceed to the R1 schema/offline-validator implementation, then separately authorized private retrieval. No backtest is authorized.
 
 No provider is approved. No account connection, API key, credentials, market data, raw OHLC or derived metrics were requested, retrieved or stored. No subscription, code, dependency, strategy, universe or Render configuration changed. Files modified: docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt, README.md. **[PENDIENTE: confirm Tiingo free ETF/Crypto endpoint entitlements, Master-20 ticker coverage, BTC daily boundary and internal-use licence before implementing ingestion or retrieving data.]**
+
+
+## RECON-20 R1 — private Tiingo research scope and probe alignment — 2026-12-09
+
+The user clarified that current RECON-20 R1 data and outputs will remain private and will not be published or redistributed. Tiingo's personal/internal-use terms are therefore potentially compatible with the intended research, provided all contractual restrictions on personal use, storage, retention and sharing are followed. Raw vendor bars, API responses, credentials and private derived outputs must never be committed to this public repository or exposed in public Actions logs/artifacts. Public documentation may contain only non-sensitive metadata diagnostics (counts, dates, statuses and non-price fingerprints).
+
+Repository inspection confirmed that the existing Tiingo workflow expects the Actions secret `TIINGO_API_KEY`; the secret value and its configured status cannot be read through the GitHub connection. The workflow will report a missing secret if it is absent. The user indicated that the key should already exist; this has not yet been verified by an authenticated run.
+
+Aligned `.github/workflows/tiingo-coverage.yml` with the current Master-20: VWO replaces quarantined EEM, and BTC/USD remains a separate crypto instrument. The manual diagnostic now requests daily history from 2021-12-09 in addition to reference-price entitlement checks. This is only a bounded endpoint/coverage probe; it does not establish full session completeness, split-adjusted OHLC correctness, independent reconciliation, or R1 eligibility.
+
+Validation: Tiingo workflow push run [48309948434](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48309948434) completed successfully and its offline unit tests passed. As expected for a push event, both the secret check and authenticated API probe were skipped. The broader legacy test workflow [48309948343](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48309948343) was still in progress when recorded; no result is inferred from it.
+
+Files modified: `.github/workflows/tiingo-coverage.yml`, `docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt`, `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, and `README.md`. No API request, market-data retrieval, raw-data persistence, backtest, strategy/universe change, dependency change, or Render configuration change occurred.
+
+**[PENDIENTE: obtain explicit authorization to dispatch the authenticated Tiingo coverage probe; verify whether TIINGO_API_KEY is configured; inspect all 20 instrument endpoint/history responses privately; then implement the complete R1 validator and independent OHLC/split reconciliation before requesting any backtest authorization.]**
