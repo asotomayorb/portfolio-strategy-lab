@@ -90,3 +90,74 @@ Priority for the next review:
 5. Select a primary source and independent cross-check source only after the licence and coverage matrix is complete.
 
 No subscription, API key, provider retrieval, data persistence, backtest, provider approval, or change to the current Twelve Data NOT APPROVED status is authorized by this screen.
+
+
+
+7. NO-PAYMENT INDEPENDENT CROSS-CHECK REVIEW — 2026-12-09
+--------------------------------------------------------
+Additional official/public documentation reviewed:
+
+A. TIINGO STARTER — USEFUL RECENT-OVERLAP CHECK, NOT FULL-HISTORY REPLACEMENT
+Official pages:
+- Pricing: https://www.tiingo.com/pricing
+- EOD API: https://www.tiingo.com/documentation/end-of-day
+
+Documented:
+- Starter is USD 0/month, with 500 unique symbols/month, 50 requests/hour and 1,000/day.
+- Although the catalogue describes 30+ years of historical coverage, the Starter plan entitlement is five years; the paid Power tier advertises 15+ years.
+- Tiingo EOD returns raw and adjusted OHLC fields; its documented adjustment methodology incorporates splits and dividends. It applies its own error-checking/corporate-action process.
+- Starter is labelled Internal Use Only: personal use; no display or sharing with another person or organization.
+
+Assessment:
+- Viable independent provider candidate for a recent overlapping ETF OHLC sample, provided symbol availability and crypto entitlement are confirmed for the exact tickers.
+- Not a full-history replacement for Master-20. Its five-year window cannot validate the older common history.
+- Do not publish vendor data or derived outputs without written licence clarification. Treat split-only vs split+dividend adjusted fields carefully; compare equivalent conventions only.
+
+B. ALPHA VANTAGE FREE — COVERAGE/ENTITLEMENT AMBIGUITY; NOT CLEARED
+Official pages:
+- API documentation: https://www.alphavantage.co/documentation/
+- Support/quota: https://www.alphavantage.co/support/
+
+Documented:
+- Standard free service is 25 API requests/day; verified open-source or educational projects may qualify for unlimited requests, subject to provider verification.
+- TIME_SERIES_DAILY documentation describes raw daily OHLCV and a 25+ year full-history option, with compact returning the latest 100 records.
+- The current documentation and older plan/endpoint entitlement statements are not sufficiently consistent to assume full history for a free key. TIME_SERIES_DAILY_ADJUSTED is marked premium.
+
+Assessment:
+- Keep as an unverified candidate for a targeted free-key entitlement test, not as an approved source. Before relying on it, confirm full outputsize=full is actually returned on the free key for a representative ETF and that the licence permits private research/storage.
+- At 25 requests/day, 20 instruments could fit within one daily quota only if all required endpoints are free and no retries are needed; do not assume the educational/open-source exemption applies to this project.
+
+C. IBKR HISTORICAL DATA — POSSIBLE USER-ACCOUNT CORROBORATION, NOT A FREE PUBLIC DATA SOURCE
+Official pages:
+- Historical data FAQ: https://www.interactivebrokers.com/support/faq/content/obtain-historical-data-via-api-28236420
+- TWS historical bars: https://interactivebrokers.github.io/tws-api/historical_bars.html
+- Historical limitations: https://www.interactivebrokers.com/docs/tws-api/doc/md/market-data-limitations
+
+Documented:
+- TWS API supports historical OHLC bars for ETFs and cryptocurrency.
+- IBKR states the appropriate market-data subscription is typically required; API history availability is tied to data permissions and instrument coverage.
+- Historical bars are filtered and can differ from other feeds; exchange/session semantics and limitations must be considered.
+
+Assessment:
+- Could be a useful third-party/broker-side corroboration source for a subset of the ETF universe if the user's existing market-data permissions cover it.
+- It is not guaranteed free, not a universally available public source, and not a substitute for an independently licensed reproducible Master-20 feed. It also may not provide sufficient BTC venue/aggregation comparability.
+- Any data must remain private and comply with IBKR/vendor market-data terms. Do not retrieve without explicit user authorization and confirmed permissions.
+
+D. OTHER CANDIDATES — NOT SUITABLE FOR THE MASTER-20 OHLC GATE
+- ETFIQ publishes open ETF series with attribution, but its documented comparison series are computed from Tiingo daily prices; it is not an independent lineage from Tiingo and the published series are not a full raw OHLC source. Do not count it as a second independent vendor.
+- MarketParquet advertises a broad ETF archive from 2000 onward, but the complete archive is a USD 79 one-time purchase; only a one-year sample is free. It does not meet the no-payment requirement for full-history validation.
+- CoinGecko Demo historical chart access is limited to the past year and supplies market-chart price series rather than the same venue-defined OHLC feed needed for the BTC OHLC reconciliation. It may be a price-level cross-check only, not a BTC OHLC replacement.
+- Dukascopy's listed US ETF instruments are CFD symbols with generally recent coverage; CFD OHLC is not interchangeable with the underlying ETF's exchange-traded OHLC.
+
+8. UPDATED NO-PAYMENT CONCLUSION
+--------------------------------
+No single no-payment independent source has been documented that covers the entire Master-20 with long-history, comparable daily OHLC, explicit split/dividend conventions, transparent provenance, and suitable retention rights.
+
+Best staged no-payment approach:
+1. Keep Twelve Data Basic as a quarantined candidate only; its EEM conflict is not cured and it is NOT APPROVED.
+2. Test Tiingo Starter for a recent overlap on every supported ETF ticker and establish whether BTC is included/usable. Use it only as a bounded cross-check, not as long-history replacement.
+3. Test Alpha Vantage free-key full-history entitlement on representative ETF symbols before considering it; the free quota and adjusted-data premium restriction are hard constraints.
+4. If the user already has suitable IBKR market-data permissions, consider a small, authorized broker-side comparison sample as an additional corroboration source, with separate licensing and provenance notes.
+5. If no free source clears coverage/rights, stop describing the validation as fully independent. At that point compare the cost of a limited one-month EODHD validation against the value of completing R1; do not subscribe automatically.
+
+Decision: NO FREE PROVIDER APPROVED. Tiingo is the best documented candidate for recent overlap; Alpha Vantage is a conditional candidate pending free-key entitlement verification; IBKR is a conditional account-specific corroboration path. No API keys, market data, or raw OHLC were requested or stored. No backtest is authorized.
