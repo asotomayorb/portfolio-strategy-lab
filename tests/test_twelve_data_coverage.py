@@ -322,3 +322,17 @@ def test_symbol_and_window_summaries_report_duplicate_identity_without_prices():
         assert result["identical_duplicate_excess_rows"] == 1
         assert result["conflicting_duplicate_date_groups"] == 1
         assert not any(key in result for key in ("open", "high", "low", "close"))
+
+
+def test_em_proxy_variants_preserve_equal_em_sleeve_weight():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import run_phase2e_em_proxy_sensitivity as sensitivity
+
+    variants = sensitivity.build_variant_allocations()
+    assert set(variants) == {"vwo_proxy", "iemg_proxy", "dual_proxy"}
+    for name, (tickers, weights) in variants.items():
+        assert abs(sum(weights.values()) - 0.95) < 1e-12
+        assert len([ticker for ticker in tickers if ticker in sensitivity.BASE]) == 11
+    assert abs(variants["vwo_proxy"][1]["VWO"] - 0.95 / 12) < 1e-12
+    assert abs(variants["iemg_proxy"][1]["IEMG"] - 0.95 / 12) < 1e-12
+    assert abs(variants["dual_proxy"][1]["VWO"] + variants["dual_proxy"][1]["IEMG"] - 0.95 / 12) < 1e-12
