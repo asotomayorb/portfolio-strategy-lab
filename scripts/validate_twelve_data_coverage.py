@@ -23,6 +23,8 @@ ETF_SYMBOLS = (
     "GLD", "DBC", "VNQ", "BIL",
 )
 BTC_SYMBOL = "BTC/USD"
+# Diagnostic only: do not add to the frozen universe unless separately approved.
+REPLACEMENT_CANDIDATES = ("VWO",)
 ETF_START_DATE = "2007-12-01"
 # Keep each response below the provider's 5,000-record ceiling.
 ETF_WINDOWS = (
@@ -235,6 +237,10 @@ def main() -> int:
 
     results = [check_symbol(symbol, token, args.start_date) for symbol in ETF_SYMBOLS]
     results.append(check_symbol(BTC_SYMBOL, token, args.start_date))
+    replacement_candidate_results = [
+        check_symbol(symbol, token, args.start_date)
+        for symbol in REPLACEMENT_CANDIDATES
+    ]
 
     etf_dates = [row["first_valid_date"] for row in results[:-1] if row.get("first_valid_date")]
     common_etf_start = max(etf_dates) if len(etf_dates) == len(ETF_SYMBOLS) else None
@@ -258,6 +264,7 @@ def main() -> int:
         "all_symbols_have_valid_history": all_coverage,
         "all_latest_bars_within_age_limit": not stale,
         "results": results,
+        "replacement_candidate_results": replacement_candidate_results,
         "notes": [
             "Coverage metadata only; raw OHLC bars and API credentials are not printed or persisted.",
             "Daily OHLC is requested with adjust=splits: split-adjusted, dividend-unadjusted, suitable for range/ATR calculations subject to validation.",
@@ -265,6 +272,7 @@ def main() -> int:
             "ETF and BTC histories are split into bounded windows to avoid silent 5,000-record truncation; any individual response at the cap fails closed.",
             "The Basic plan advertises 8 API credits/minute and 800/day; requests are paced at 8.5 seconds.",
             "Personal/internal non-display use only; do not publish raw provider data or expose it in a public app.",
+            "Replacement candidates are diagnostic only; they do not alter the frozen ETF universe or affect its pass/fail gate.",
             "A coverage pass does not validate cross-provider price accuracy, point-in-time universe survivorship, commercial licensing, or live execution quotes.",
         ],
     }
