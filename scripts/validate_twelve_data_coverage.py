@@ -1,0 +1,257 @@
+"""Twelve Data Basic-plan coverage probe for the frozen 19-ETF + BTCUSD universe.
+
+Only coverage metadata is printed. Raw market bars are never logged or persisted.
+The Basic plan is intended for personal/internal non-display use.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import date, datetime, timedelta, timezone
+from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+API_ROOT = "https://api.twelvedata.com"
+ETF_SYMBOLS = (
+    "SPY", "IWM", "EFA", "EEM", "QQQ", "VTV", "XLE",
+    "SHY", "IEF", "TLT", "TIP", "AGG", "LQD", "HYG", "EMB",
+    "GLD", "DBC", "VNQ", "BIL",
+)
+BTC_SYMBOL = "BTC/USD"
+ETF_START_DATE = "2007-12-01"
+BTC_WINDOWS = (
+    ("2010-01-01", "2018-12-31"),
+    ("2019-01-01", None),
+)
+MAX_RECORDS_PER_REQUEST = 5000
+MIN_REQUEST_INTERVAL_SECONDS = 8.5
+_LAST_REQUEST_MONOTONIC: float | None = None
+
+
+class ProviderRequestError(RuntimeError):
+    """Sanitized provider/API error that never contains credentials."""
+
+
+def _get_json(params: dict[str, str], token: str, timeout: int = 35) -> dict[str, Any]:
+    """Fetch one API request with conservative Basic-plan pacing."""
+    global _LAST_REQUEST_MONOTONIC
+    now = time.monotonic()
+    if _LAST_REQUEST_MONOTONIC is not None:
+        wait = MIN_REQUEST_INTERVAL_SECONDS - (now - _LAST_REQUEST_MONOTONIC)
+        if wait > 0:
+            time.sleep(wait)
+
+    query = urlencode(params)
+    request = Request(
+        f"{API_ROOT}/time_series?{query}",
+        headers={
+            "Authorization": f"apikey {token}",
+            "Accept": "application/json",
+            "User-Agent": "portfolio-strategy-lab/research-validation",
+        },
+        method="GET",
+    )
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except HTTPError as exc:
+        raise ProviderRequestError(f"HTTP {exc.code}") from None
+    except URLError:
+        raise ProviderRequestError("network error") from None
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise ProviderRequestError("invalid JSON response") from None
+    except TimeoutError:
+        raise ProviderRequestError("request timed out") from None
+    finally:
+        _LAST_REQUEST_MONOTONIC = time.monotonic()
+
+    if not isinstance(payload, dict):
+        raise ProviderRequestError("unexpected response shape")
+    if payload.get("status") == "error" or "code" in payload and "message" in payload and "values" not in payload:
+        code = str(payload.get("code", "unknown"))
+        message = str(payload.get("message", "provider error"))[:180]
+        raise ProviderRequestError(f"API error {code}: {message}")
+    return payload
+
+
+def _valid_ohlc_rows(values: Any) -> list[dict[str, Any]]:
+    if not isinstance(values, list):
+        return []
+    valid: list[dict[str, Any]] = []
+    for row in values:
+        if not isinstance(row, dict) or not row.get("datetime"):
+            continue
+        try:
+            datetime.strptime(str(row["datetime"])[:10], "%Y-%m-%d")
+            o, h, l, c = [float(row[key]) for key in ("open", "high", "low", "close")]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if (
+            all(value > 0 for value in (o, h, l, c))
+            and h >= max(o, l, c)
+            and l <= min(o, h, c)
+        ):
+            valid.append(row)
+    return valid
+
+
+def _request_params(symbol: str, start_date: str, end_date: str | None = None) -> dict[str, str]:
+    params = {
+        "symbol": symbol,
+        "interval": "1day",
+        "start_date": start_date,
+        "adjust": "splits",
+        "order": "ASC",
+        "format": "JSON",
+        "timezone": "Exchange",
+    }
+    if end_date:
+        params["end_date"] = end_date
+    return params
+
+
+def _summarize_symbol(
+    symbol: str,
+    raw_values: list[dict[str, Any]],
+    meta: dict[str, Any],
+    requested_start: str,
+    requested_end: str | None,
+    request_count: int,
+) -> dict[str, Any]:
+    valid = _valid_ohlc_rows(raw_values)
+    dates = sorted(str(row["datetime"])[:10] for row in valid)
+    unique_dates = sorted(set(dates))
+    duplicates = len(dates) - len(unique_dates)
+    first_date = unique_dates[0] if unique_dates else None
+    latest_date = unique_dates[-1] if unique_dates else None
+    age_days = None
+    if latest_date:
+        age_days = (date.today() - date.fromisoformat(latest_date)).days
+    return {
+        "symbol": symbol,
+        "requested_start": requested_start,
+        "requested_end": requested_end,
+        "request_count": request_count,
+        "rows_returned": len(raw_values),
+        "valid_ohlc_rows": len(valid),
+        "invalid_rows": len(raw_values) - len(valid),
+        "duplicate_dates": duplicates,
+        "first_valid_date": first_date,
+        "latest_bar_date": latest_date,
+        "latest_bar_age_calendar_days": age_days,
+        "exchange_timezone": meta.get("exchange_timezone"),
+        "currency": meta.get("currency"),
+        "instrument_type": meta.get("type"),
+        "ohlc_adjustment": "split-adjusted; dividends excluded (adjust=splits)",
+        "coverage_pass": bool(valid) and duplicates == 0,
+    }
+
+
+def check_symbol(symbol: str, token: str, start_date: str = ETF_START_DATE) -> dict[str, Any]:
+    raw_values: list[dict[str, Any]] = []
+    meta: dict[str, Any] = {}
+    requests_made = 0
+    try:
+        windows = BTC_WINDOWS if symbol == BTC_SYMBOL else ((start_date, None),)
+        for window_start, window_end in windows:
+            payload = _get_json(_request_params(symbol, window_start, window_end), token)
+            requests_made += 1
+            values = payload.get("values")
+            if not isinstance(values, list):
+                raise ProviderRequestError("response has no values array")
+            if not meta:
+                candidate = payload.get("meta")
+                meta = candidate if isinstance(candidate, dict) else {}
+            raw_values.extend(values)
+        return _summarize_symbol(
+            symbol,
+            raw_values,
+            meta,
+            windows[0][0],
+            windows[-1][1],
+            requests_made,
+        )
+    except ProviderRequestError as exc:
+        return {
+            "symbol": symbol,
+            "request_count": requests_made,
+            "history_status": "request_error",
+            "error": str(exc),
+            "coverage_pass": False,
+        }
+    except Exception as exc:
+        return {
+            "symbol": symbol,
+            "request_count": requests_made,
+            "history_status": "unexpected_error",
+            "error": type(exc).__name__,
+            "coverage_pass": False,
+        }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Validate Twelve Data Basic daily history for the frozen cross-asset universe."
+    )
+    parser.add_argument("--start-date", default=ETF_START_DATE)
+    parser.add_argument("--max-latest-age-days", type=int, default=5)
+    args = parser.parse_args()
+
+    try:
+        datetime.strptime(args.start_date, "%Y-%m-%d")
+    except ValueError:
+        parser.error("--start-date must use YYYY-MM-DD.")
+    if args.max_latest_age_days < 0:
+        parser.error("--max-latest-age-days must be non-negative.")
+
+    token = os.environ.get("TWELVE_DATA_API_KEY", "").strip()
+    if not token:
+        print("ERROR: set TWELVE_DATA_API_KEY in the environment; never pass it as a CLI argument.", file=sys.stderr)
+        return 2
+
+    results = [check_symbol(symbol, token, args.start_date) for symbol in ETF_SYMBOLS]
+    results.append(check_symbol(BTC_SYMBOL, token, args.start_date))
+
+    etf_dates = [row["first_valid_date"] for row in results[:-1] if row.get("first_valid_date")]
+    common_etf_start = max(etf_dates) if len(etf_dates) == len(ETF_SYMBOLS) else None
+    stale = [
+        row["symbol"] for row in results
+        if row.get("latest_bar_age_calendar_days") is None
+        or row["latest_bar_age_calendar_days"] > args.max_latest_age_days
+    ]
+    all_coverage = len(results) == len(ETF_SYMBOLS) + 1 and all(row.get("coverage_pass") for row in results)
+    common_window_pass = common_etf_start is not None and common_etf_start <= "2008-01-01"
+    summary = {
+        "provider": "Twelve Data Basic",
+        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+        "plan_cost": "USD 0/month",
+        "universe": {"etfs": list(ETF_SYMBOLS), "crypto_extension": BTC_SYMBOL},
+        "requested_etf_start": args.start_date,
+        "btc_windows": [{"start": start, "end": end} for start, end in BTC_WINDOWS],
+        "etf_common_start": common_etf_start,
+        "expected_etf_common_window_pass": common_window_pass,
+        "latest_data_stale_symbols": stale,
+        "all_symbols_have_valid_history": all_coverage,
+        "all_latest_bars_within_age_limit": not stale,
+        "results": results,
+        "notes": [
+            "Coverage metadata only; raw OHLC bars and API credentials are not printed or persisted.",
+            "Daily OHLC is requested with adjust=splits: split-adjusted, dividend-unadjusted, suitable for range/ATR calculations subject to validation.",
+            "Total-return/dividend-adjusted data is a separate series and is not requested by this probe.",
+            "ETF history is requested from the common study start; BTC is split into two windows because a single response is capped at 5,000 records.",
+            "The Basic plan advertises 8 API credits/minute and 800/day; requests are paced at 8.5 seconds.",
+            "Personal/internal non-display use only; do not publish raw provider data or expose it in a public app.",
+            "A coverage pass does not validate cross-provider price accuracy, point-in-time universe survivorship, commercial licensing, or live execution quotes.",
+        ],
+    }
+    print(json.dumps(summary, indent=2, default=str))
+    return 0 if all_coverage and common_window_pass and not stale else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
