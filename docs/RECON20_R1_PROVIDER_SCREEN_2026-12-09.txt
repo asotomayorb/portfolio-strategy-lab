@@ -1,0 +1,92 @@
+RECON-20 R1 — INDEPENDENT DATA-SOURCE SCREEN
+Date: 2026-12-09
+Status: [PENDIENTE: provider licence clarification and ticker-level coverage verification]
+Purpose: preliminary public-documentation screen only; no provider selected or approved.
+
+1. DECISION CRITERIA
+--------------------
+A candidate must provide:
+- Daily OHLC for all Master-20 instruments or a clearly separable, documented split of sources.
+- Genuine history depth suitable for the intended stage, with explicit first/last dates and gap reporting.
+- Explicit raw, split-adjusted and/or total-return conventions, including adjustment-factor/version semantics.
+- Stable instrument identifiers, currency and native calendar metadata.
+- Independent source lineage relative to Twelve Data, with enough transparency to interpret differences.
+- A licence that explicitly permits private quantitative research/backtesting, data retention required for reproducibility, cross-provider validation, and the intended handling of derived outputs in this repository.
+- No silent truncation; pagination and data completeness must be testable.
+
+The public GitHub repository creates a material licensing distinction: permission for private personal backtesting does not automatically authorize publishing derived reports/statistics. Do not put vendor data, API responses or potentially restricted derived outputs into public artifacts until the provider confirms the use in writing or applicable terms clearly permit it.
+
+2. CANDIDATE A — EOD HISTORICAL DATA (EODHD)
+-------------------------------------------
+Official pages:
+- Pricing: https://eodhd.com/pricing
+- Personal use: https://eodhd.com/help/personal-use
+- Terms: https://eodhd.com/financial-apis/terms-conditions
+- EOD API: https://eodhd.com/financial-apis/api-for-historical-data-and-volumes
+- Data methodology: https://eodhd.com/help/methodology
+
+Documented fit:
+- EOD Historical All-World is listed at USD 19.99/month monthly (USD 199/year), with 30+ years of EOD history and global ETF, crypto, FX and index coverage. Actual history varies by ticker.
+- Personal-use FAQ explicitly includes private quantitative research, backtesting and cross-provider quality comparison, provided the data/results are not given to others and neither dataset is redistributed.
+- The provider says historical bars can be corrected and adjusted-close history recalculated; point-in-time vintages are not available. Dated snapshots are needed for reproducibility.
+- Its terms permit private storage/manipulation/analysis but prohibit sharing, redistributing or displaying the information. Its FAQ says publication of derived rankings/signals/backtest statistics is not automatically covered and directs users to sales for a licensing assessment.
+- The API page describes daily OHLC, adjusted close and volume. The methodology/terms contain caveats about data sources and accuracy; this must be reviewed for the exact ETF and crypto products used.
+
+Assessment:
+- Strong first candidate for a private validation source on cost, history depth and stated personal backtesting permissions.
+- NOT cleared for public GitHub reports, published derived statistics, or any public sharing of data-derived artifacts without written clarification.
+- Must verify all 20 tickers, especially BTC/USD symbol mapping, exact ETF history and adjustment semantics. Do not assume advertised global coverage guarantees every instrument.
+
+3. CANDIDATE B — OHLC.IO
+------------------------
+Official pages:
+- Pricing: https://ohlc.io/pricing
+- Terms: https://ohlc.io/terms
+- EOD coverage/methodology: https://ohlc.io/data/historical-stock-prices
+- API overview: https://ohlc.io/ohlc-api
+
+Documented fit:
+- EOD API covers US-listed stocks and ETFs; Pro and above also cover listed markets in Canada, UK, France, Netherlands and Australia. Crypto is included on Pro and above.
+- It documents raw, split-adjusted and total-return OHLC, factor-set versioning, exchange-local daily dates, stable instrument IDs, cursor pagination, history coverage endpoint, and an as_of knowledge cutoff.
+- Developer is USD 49/month, US ETFs, 5 years, personal use only; no crypto.
+- Pro is USD 149/month, 15 years, includes crypto and broader markets, but the plan is labelled internal use only.
+- Commercial is USD 899/month and includes commercial display/redistribution rights, subject to applicable licensing conditions.
+- Terms say Free/Developer are personal use, Pro internal use, and Commercial/Scale are required for commercial display and redistribution.
+
+Assessment:
+- Strong technical fit for adjusted OHLC, factor versions, explicit coverage gaps and point-in-time data retrieval.
+- Pro's 15-year window is shorter than the older history desired for the full Master-20, so it cannot alone reproduce the entire older common-history coverage from the existing research.
+- Pro is not a clear permission for publishing derived outputs to a public repository. Commercial price is not assumed affordable or necessary; obtain written clarification on derived research results before considering.
+- Need verify all requested ETFs and BTC/USD coverage, history start and source lineage before treating as independent.
+
+4. CANDIDATE C — MASSIVE / POLYGON
+----------------------------------
+Official terms: https://massive.com/terms/market_data_terms.pdf
+
+The published market-data terms grant a limited licence for personal, non-business, non-commercial use and restrict copying, republishing, posting, public display and distribution without express prior written consent. Dataset-specific restrictions may also apply.
+
+Assessment:
+- Not a current preferred candidate for this public research repository unless a separate written licence explicitly covers intended use and publication. Do not assume a personal subscription permits publishing derived backtest results.
+
+5. SOURCES NOT ACCEPTED AS AUTOMATED VALIDATION INPUT AT THIS STAGE
+------------------------------------------------------------------
+Yahoo Finance:
+- Yahoo's help page says information must not be redistributed: https://help.yahoo.com/kb/account/SLN2310.html
+- The available terms warn against automated collection without express prior permission. A third-party wrapper does not change the underlying data rights.
+- Do not use automated Yahoo scraping as an independent validation source absent explicit permission.
+
+Stooq:
+- No sufficiently authoritative current licence/API documentation has been established in this screen. Secondary reports describe access restrictions and uncertain licence terms. It is not accepted until official access, coverage and usage rights are confirmed.
+
+6. PRELIMINARY CONCLUSION
+-------------------------
+No independent provider is approved yet.
+
+Priority for the next review:
+1. Ask EODHD whether a personal subscription permits this user's private backtesting, cross-provider validation and retention of data fingerprints, while the repository source code is public but vendor bars remain private; specifically ask whether aggregate derived statistics may be committed to a public GitHub repository. If not, determine whether a private-results workflow is acceptable.
+2. In parallel, ask OHLC.io whether Pro's internal-use licence permits private backtesting plus publication of non-reconstructable aggregate derived metrics in a public GitHub repository, and whether a 15-year history can be supplemented without mixing incompatible data.
+3. Obtain symbol-level coverage and source-lineage evidence for the complete Master-20 before paying for a plan or retrieving data.
+4. Compare plan cost, history depth, split/dividend adjustments, BTC calendar, corrections/versioning, and public-results rights.
+5. Select a primary source and independent cross-check source only after the licence and coverage matrix is complete.
+
+No subscription, API key, provider retrieval, data persistence, backtest, provider approval, or change to the current Twelve Data NOT APPROVED status is authorized by this screen.
