@@ -122,6 +122,28 @@ def _request_params(symbol: str, start_date: str, end_date: str | None = None) -
     return params
 
 
+def _duplicate_ohlc_diagnostics(rows: list[dict[str, Any]]) -> dict[str, int]:
+    """Classify repeated dates without exposing any price values."""
+    by_date: dict[str, set[tuple[float, float, float, float]]] = {}
+    counts: dict[str, int] = {}
+    for row in rows:
+        day = str(row["datetime"])[:10]
+        signature = tuple(float(row[key]) for key in ("open", "high", "low", "close"))
+        by_date.setdefault(day, set()).add(signature)
+        counts[day] = counts.get(day, 0) + 1
+
+    duplicate_groups = [day for day, count in counts.items() if count > 1]
+    conflicting_groups = sum(1 for day in duplicate_groups if len(by_date[day]) > 1)
+    identical_excess = sum(
+        counts[day] - 1 for day in duplicate_groups if len(by_date[day]) == 1
+    )
+    return {
+        "duplicate_date_groups": len(duplicate_groups),
+        "identical_duplicate_excess_rows": identical_excess,
+        "conflicting_duplicate_date_groups": conflicting_groups,
+    }
+
+
 def _summarize_symbol(
     symbol: str,
     raw_values: list[dict[str, Any]],
@@ -135,6 +157,7 @@ def _summarize_symbol(
     dates = sorted(str(row["datetime"])[:10] for row in valid)
     unique_dates = sorted(set(dates))
     duplicates = len(dates) - len(unique_dates)
+    duplicate_diagnostics = _duplicate_ohlc_diagnostics(valid)
     first_date = unique_dates[0] if unique_dates else None
     latest_date = unique_dates[-1] if unique_dates else None
     age_days = None
@@ -155,6 +178,7 @@ def _summarize_symbol(
         "valid_ohlc_rows": len(valid),
         "invalid_rows": len(raw_values) - len(valid),
         "duplicate_dates": duplicates,
+        **duplicate_diagnostics,
         "first_valid_date": first_date,
         "latest_bar_date": latest_date,
         "latest_bar_age_calendar_days": age_days,
@@ -177,6 +201,7 @@ def _summarize_window(
     valid = _valid_ohlc_rows(raw_values)
     dates = [str(row["datetime"])[:10] for row in valid]
     unique_dates = sorted(set(dates))
+    duplicate_diagnostics = _duplicate_ohlc_diagnostics(valid)
     return {
         "requested_start": requested_start,
         "requested_end": requested_end,
@@ -184,6 +209,7 @@ def _summarize_window(
         "valid_ohlc_rows": len(valid),
         "invalid_rows": len(raw_values) - len(valid),
         "duplicate_dates": len(dates) - len(unique_dates),
+        **duplicate_diagnostics,
         "first_valid_date": unique_dates[0] if unique_dates else None,
         "latest_bar_date": unique_dates[-1] if unique_dates else None,
     }
