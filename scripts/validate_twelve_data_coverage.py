@@ -36,6 +36,7 @@ BTC_WINDOWS = (
     ("2019-01-01", None),
 )
 MAX_RECORDS_PER_REQUEST = 5000
+EXPECTED_ETF_COMMON_START = "2008-01-02"
 MIN_REQUEST_INTERVAL_SECONDS = 8.5
 _LAST_REQUEST_MONOTONIC: float | None = None
 
@@ -168,10 +169,31 @@ def _summarize_symbol(
     }
 
 
+def _summarize_window(
+    raw_values: list[dict[str, Any]],
+    requested_start: str,
+    requested_end: str | None,
+) -> dict[str, Any]:
+    valid = _valid_ohlc_rows(raw_values)
+    dates = [str(row["datetime"])[:10] for row in valid]
+    unique_dates = sorted(set(dates))
+    return {
+        "requested_start": requested_start,
+        "requested_end": requested_end,
+        "rows_returned": len(raw_values),
+        "valid_ohlc_rows": len(valid),
+        "invalid_rows": len(raw_values) - len(valid),
+        "duplicate_dates": len(dates) - len(unique_dates),
+        "first_valid_date": unique_dates[0] if unique_dates else None,
+        "latest_bar_date": unique_dates[-1] if unique_dates else None,
+    }
+
+
 def check_symbol(symbol: str, token: str, start_date: str = ETF_START_DATE) -> dict[str, Any]:
     raw_values: list[dict[str, Any]] = []
     meta: dict[str, Any] = {}
     requests_made = 0
+    window_results: list[dict[str, Any]] = []
     try:
         windows = BTC_WINDOWS if symbol == BTC_SYMBOL else (
             ETF_WINDOWS if start_date == ETF_START_DATE else ((start_date, None),)
@@ -187,8 +209,9 @@ def check_symbol(symbol: str, token: str, start_date: str = ETF_START_DATE) -> d
             if not meta:
                 candidate = payload.get("meta")
                 meta = candidate if isinstance(candidate, dict) else {}
+            window_results.append(_summarize_window(values, window_start, window_end))
             raw_values.extend(values)
-        return _summarize_symbol(
+        summary = _summarize_symbol(
             symbol,
             raw_values,
             meta,
@@ -197,6 +220,8 @@ def check_symbol(symbol: str, token: str, start_date: str = ETF_START_DATE) -> d
             requests_made,
             response_cap_hit,
         )
+        summary["window_results"] = window_results
+        return summary
     except ProviderRequestError as exc:
         return {
             "symbol": symbol,
@@ -250,7 +275,7 @@ def main() -> int:
         or row["latest_bar_age_calendar_days"] > args.max_latest_age_days
     ]
     all_coverage = len(results) == len(ETF_SYMBOLS) + 1 and all(row.get("coverage_pass") for row in results)
-    common_window_pass = common_etf_start is not None and common_etf_start <= "2008-01-01"
+    common_window_pass = common_etf_start is not None and common_etf_start <= EXPECTED_ETF_COMMON_START
     summary = {
         "provider": "Twelve Data Basic",
         "checked_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -260,6 +285,7 @@ def main() -> int:
         "btc_windows": [{"start": start, "end": end} for start, end in BTC_WINDOWS],
         "etf_common_start": common_etf_start,
         "expected_etf_common_window_pass": common_window_pass,
+        "expected_etf_common_start": EXPECTED_ETF_COMMON_START,
         "latest_data_stale_symbols": stale,
         "all_symbols_have_valid_history": all_coverage,
         "all_latest_bars_within_age_limit": not stale,
