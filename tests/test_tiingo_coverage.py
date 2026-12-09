@@ -195,3 +195,15 @@ def test_crypto_without_timestamp_fails_coverage_even_with_price(monkeypatch):
     assert result["reference_price_available"] is True
     assert result["timestamp_available"] is False
     assert result["coverage_pass"] is False
+
+
+def test_explicit_research_universe_overrides_portfolio_allocation(monkeypatch):
+    import sys
+
+    monkeypatch.setenv("TIINGO_API_KEY", "test-token")
+    captured = []
+    monkeypatch.setattr(probe, "check_equity", lambda symbol, *a, **k: captured.append(symbol) or {"coverage_pass": True})
+    monkeypatch.setattr(probe, "check_crypto", lambda pair, *a, **k: captured.append(pair) or {"coverage_pass": True})
+    monkeypatch.setattr(sys, "argv", ["probe", "--symbol", "SPY", "--symbol", "BTCUSD"])
+    assert probe.main() == 0
+    assert captured == ["SPY", "btcusd"]
