@@ -108,7 +108,6 @@ def _request_params(symbol: str, start_date: str, end_date: str | None = None) -
         "adjust": "splits",
         "order": "ASC",
         "format": "JSON",
-        "timezone": "Exchange",
     }
     if end_date:
         params["end_date"] = end_date
