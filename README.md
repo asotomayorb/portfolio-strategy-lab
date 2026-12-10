@@ -742,3 +742,27 @@ Additional workflow side effect: the same push also started unrelated legacy Pha
 Files modified in this continuation: scripts/validate_tiingo_coverage.py, tests/test_tiingo_coverage.py, docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt, and README.md. The UTC date-gap and history-quality implementation is now CI-validated offline. No live BTC request, raw market-data retrieval/storage, strategy/universe change, dependency change, or Render configuration change occurred.
 
 **[PENDIENTE: run the authenticated BTC-only diagnostic to inspect missing UTC dates; obtain written/authoritative confirmation of the 1day timestamp boundary, default/effective historical exchange set and exchangeData coverage; independently reconcile BTC OHLC; complete licence/retention and ETF calendar/corporate-action/split-adjustment/reconciliation gates. Tiingo remains a candidate, not approved. No RECON-20 backtest.]**
+
+
+## RECON-20 R1 — BTC UTC quality checkpoint and repository audit — 2026-12-10
+
+**User-approved Checkpoint:** freeze the UTC-gap validator implementation and its offline CI validation. The implementation in `scripts/validate_tiingo_coverage.py` and regression suite in `tests/test_tiingo_coverage.py` passed 23/23 tests in Tiingo Actions run [48564303792](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48564303792), commit `dcf7af67a309df91b5fbbed476656bc1febd98d4`. This checkpoint covers code behavior on synthetic/offline cases only; it does not certify live BTC calendar completeness, approve Tiingo, or authorize a backtest.
+
+**Authenticated follow-up:** user-launched BTC-only run [48566248244](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48566248244) completed successfully on commit `4984891db3769b68c080ccbf662f9a9fcd821899`. The 23 tests passed again, the secret check passed, and the BTC history request completed; the Master-20 request was skipped. Metadata: 5,556 valid/unique daily rows, 2011-08-19 through 2026-12-10, 5,593 expected calendar dates, 37 missing UTC dates in 23 ranges, zero duplicate groups and zero conflicting duplicate groups, freshness pass. The resulting history status is `available_with_missing_utc_days`; `history_quality_pass=false`. The top-level `all_passed`/coverage result describes current reference-price coverage and must not be interpreted as historical completeness.
+
+Missing UTC ranges and interpretation are recorded in section 21 of `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`. These dates are not yet classified as genuine provider omissions: Tiingo's exact daily-bar boundary, timezone/date-label convention and historical venue aggregation/default exchange set remain unconfirmed. Do not fill, interpolate, forward-fill or relax the gap gate. Independently reconcile the dates using a licensed source with matching conventions. Tiingo remains a candidate, not approved; no RECON-20 backtest is authorized.
+
+**Repository process/documentation audit:** reviewed the README, research map, provider/universe drafts, workflow inventory and relevant validation scripts/tests. Added explicit historical/superseded banners to:
+- `docs/MARKET_DATA_PROVIDER_EVALUATION_2026-11-09.txt` — earlier 13-instrument application/provider scope.
+- `docs/EODHD_PROVIDER_EVALUATION_2026-11-11.txt` — EODHD candidate assessment; not an approval.
+- `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt` — preliminary Twelve Data-first draft superseded by authenticated findings.
+- `docs/CROSS_ASSET_UNIVERSE_PROVIDER_COVERAGE_2026-12-09.txt` — historical EEM-based provider snapshot.
+- `docs/RESEARCH_UNIVERSE_PROPOSAL_2026-12-09.txt` — EEM proposal superseded by frozen VWO Master-20.
+- `docs/PROTOCOL.md` — legacy Phase 1 ticker list only.
+- `docs/DATA_QUALITY_V1.md` — historical local-workbook audit, not current provider evidence.
+
+Updated `docs/README_RESEARCH_MAP.txt` with the authoritative current RECON-20 state, document routing, frozen universe and explicit exclusions. Historical protocols, run records and rejected-provider evidence were retained rather than deleted: they are required to prevent discarded choices from being reintroduced. No current executable source, test, protocol or historical result was removed. No strategy, universe, data, dependency, credential, provider approval or Render configuration was changed.
+
+Files modified in this step: `docs/MARKET_DATA_PROVIDER_EVALUATION_2026-11-09.txt`, `docs/EODHD_PROVIDER_EVALUATION_2026-11-11.txt`, `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`, `docs/CROSS_ASSET_UNIVERSE_PROVIDER_COVERAGE_2026-12-09.txt`, `docs/RESEARCH_UNIVERSE_PROPOSAL_2026-12-09.txt`, `docs/PROTOCOL.md`, `docs/DATA_QUALITY_V1.md`, `docs/README_RESEARCH_MAP.txt`, `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, and `README.md`.
+
+**[PENDIENTE: obtain authoritative Tiingo confirmation of 1day boundary/timezone and historical exchange aggregation/defaults; independently reconcile the 37 BTC UTC-date gaps; complete BTC/ETF OHLC, ETF calendar, corporate-action/split-adjustment and licensing/retention gates. Tiingo remains a candidate, not approved. No RECON-20 backtest.]**
