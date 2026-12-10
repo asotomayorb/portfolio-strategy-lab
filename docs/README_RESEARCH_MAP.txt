@@ -9,7 +9,7 @@ ACTIVE WORKSTREAM: RECON-20 R1 DATA ELIGIBILITY
 - Tiingo is a candidate, NOT APPROVED. Twelve Data is NOT APPROVED. No provider may be used for research until all required gates clear.
 - Tiingo BTC preliminary endpoint checkpoint: run 48532756540 returned 5,556 valid/unique daily rows, 2011-08-19 through 2026-12-10, no duplicate groups and freshness pass. This does not prove calendar completeness, UTC bar boundary, exchange aggregation, OHLC correctness, independent reconciliation or licensing.
 - UTC gap/history-quality validator is implemented and has 23 offline tests passed in run 48564303792. That push run skipped all live-data steps; it did not establish actual missing UTC dates.
-- User-launched authenticated BTC-only workflow 48566248244 is currently in progress (as last checked 2026-12-10). Inspect its terminal status before proceeding; do not infer results from its start.
+- User-launched authenticated BTC-only workflow 48566248244 completed successfully. It returned 5,556 valid/unique dates, 5,593 expected calendar dates and 37 missing dates in 23 ranges; status is available_with_missing_utc_days and history_quality_pass=false. See section 21 of docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt.
 - Remaining gates: BTC missing UTC dates; authoritative 1day boundary/default historical exchange set/exchangeData coverage; independent BTC OHLC reconciliation; licence/retention rights; ETF native calendars, corporate actions/splits, adjustment semantics and independent OHLC reconciliation.
 
 CURRENT AUTHORITY / DOCUMENT ROUTING
