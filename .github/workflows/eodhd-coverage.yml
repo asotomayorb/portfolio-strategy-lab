@@ -1,11 +1,6 @@
 name: EODHD daily-history coverage
 
 on:
-  push:
-    paths:
-      - "scripts/validate_eodhd_coverage.py"
-      - "tests/test_eodhd_coverage.py"
-      - ".github/workflows/eodhd-coverage.yml"
   workflow_dispatch:
 
 jobs:

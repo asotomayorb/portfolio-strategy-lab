@@ -2,13 +2,6 @@ name: Phase 2C deployment speeds
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/run_phase2c.py"
-      - "src/data_loader.py"
-      - "tickers/**"
-      - "portfolio_allocation.csv"
-      - "docs/PHASE2C_PROTOCOL.txt"
 
 jobs:
   phase2c:

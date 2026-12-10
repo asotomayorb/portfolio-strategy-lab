@@ -2,13 +2,6 @@ name: Phase 1B fixed ensembles
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/run_phase1b.py"
-      - "src/**"
-      - "config/**"
-      - "tickers/**"
-      - "docs/PHASE1B_PROTOCOL.txt"
 
 jobs:
   phase1b:

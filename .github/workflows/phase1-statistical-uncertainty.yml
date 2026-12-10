@@ -2,12 +2,6 @@ name: Phase 1 statistical uncertainty
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/run_phase1_statistical_uncertainty.py"
-      - "src/**"
-      - "config/**"
-      - "tickers/**"
 
 jobs:
   bootstrap:

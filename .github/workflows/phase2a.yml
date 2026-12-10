@@ -2,13 +2,6 @@ name: Phase 2A daily ATR engine
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/run_phase2a.py"
-      - "src/data_loader.py"
-      - "tickers/**"
-      - "portfolio_allocation.csv"
-      - "docs/PHASE2_PROTOCOL.txt"
 
 jobs:
   phase2a:
