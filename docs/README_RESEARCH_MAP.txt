@@ -32,6 +32,13 @@ SUPERSEDED / EXPLICITLY EXCLUDED
 HISTORICAL PHASE STATUS
 Phase 1 and Phase 1B remain closed and frozen. Phase 2 historical work and extensions remain historical records; the 2026-12-07 audit found the Phase 2A engine does not implement the frozen S3 25% Dip + 25% ATR8 split when ATR8 is active, so affected S3 outputs and the full S1-S4 robustness conclusion remain provisional/blocked pending controlled integrity reruns. This does not authorize reopening definitions or mixing historical Phase results into RECON-20.
 
+AUTOMATION SAFETY
+- Generic CI runs unit tests only; it must not launch historical Phase 1/2 robustness/backtest scripts on every push.
+- Historical Phase 1/2 research workflows are manual-dispatch only. A manual run requires separate explicit authorization and must not be triggered by documentation changes.
+- Tiingo push runs are offline tests only; authenticated BTC/ETF queries require deliberate workflow_dispatch.
+- Twelve Data and EODHD are not approved. Their workflows must not perform authenticated provider queries on documentation pushes.
+- Do not re-enable broad push triggers on frozen historical workflows.
+
 DOCUMENT HYGIENE
 Files prefixed/dated as provider or universe drafts may be retained as historical evidence. Their status banners identify whether they are superseded. Do not treat a retained historical document as an active instruction when this section or the binding R1 protocol says otherwise.
 
@@ -45,7 +52,7 @@ PORTFOLIO STRATEGY LAB — RESEARCH MAP
 START HERE
 Read this map, docs/PHASE1_PROTOCOL.txt, docs/PHASE1B_PROTOCOL.txt and docs/PHASE2_PROTOCOL.txt before continuing. For Stage 2E execution also read docs/PHASE2E_PROTOCOL.txt.
 
-CURRENT DECISION STATE
+HISTORICAL DECISION STATE — SNAPSHOT 2026-12-09; SUPERSEDED FOR CURRENT WORK BY THE R1 STATUS ABOVE
 Phase 1 is COMPLETE.
 Phase 1B fixed-ensemble extension is CLOSED.
 No robust Phase 1 winner has been established.
@@ -70,7 +77,7 @@ ANTI-REGRESSION RULE
 Do not use Phase 2 concepts to modify historical Phase 1/1B definitions.
 Freeze Phase 2 definitions before evaluating results.
 
-PHASE 2 CURRENT STATE
+PHASE 2 HISTORICAL STATE — SNAPSHOT 2026-12-09
 Stage 2A contribution-only S1-S4 x D1-D3 is complete after the data-continuity correction.
 Stage 2B froze D3 as the operational simultaneous-capital rule based on the pre-existing capital-priority design, not performance ranking.
 Stage 2C deployment-speed research is complete; it remains a separate sensitivity dimension.
