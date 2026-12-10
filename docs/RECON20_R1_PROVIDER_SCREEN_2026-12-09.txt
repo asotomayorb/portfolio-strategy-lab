@@ -683,3 +683,53 @@ Outputs and stop rules:
 - Retain only expressly licensed metadata (symbol, requested/returned interval boundaries, row/trade-presence status, request status and provenance). Do not retain raw OHLC/trade prices unless specifically licensed and essential.
 - Never commit restricted data or derived outputs to the public repository or Actions logs. Use a separately approved private store if retention is permitted.
 - Any ambiguous licence, individual-use scope, venue rights, spend limit, interval semantics, or AI isolation means STOP. No backtest until every gate clears.
+
+
+28. HARD 100%-FREE PROVIDER FILTER — NO COMPLETE SOURCE QUALIFIES — 2026-12-10
+--------------------------------------------------------------------------------
+User requirement: every viable alternative must remain 100% free indefinitely. "Free tier", trial, demo, welcome credits, student discount or free access to a small sample does not qualify if the required history, instruments, storage, or research rights require payment. Do not recommend a paid plan or a migration path that assumes future payment.
+
+Screen outcome (public documentation only; no provider APIs/accounts queried):
+
+A. EODHD — EXCLUDED AS COMPLETE SOURCE
+- Free plan is $0, personal-use, 20 calls/day, and only the past year of EOD history, splits and dividends. The required reconstruction panel needs materially longer common history and corporate-action-aware data; the 30+ year depth is paid (public pricing lists EOD All-World at $19.99/month).
+- Free plan may be a genuinely $0 sandbox for limited recent checks, but it cannot satisfy the frozen R1 dataset. Paid tier is disallowed.
+- Sources: https://eodhd.com/financial-apis/api-for-historical-data-and-volumes ; https://eodhd.com/pricing/ ; https://eodhd.com/help/plans
+
+B. OHLC.io — EXCLUDED AS COMPLETE SOURCE
+- Free plan is $0 and no card, but restricted to a tiny fixed symbol set (AAPL, NVDA, JNJ, PEP, MSFT and QQQ per current public pages), 5 years, and personal use. It does not provide the full ETF universe or BTC in Free. Crypto and broader ETF access require paid tiers.
+- A free QQQ sample is not equivalent to coverage of 19 ETFs + BTC/USD.
+- Sources: https://ohlc.io/pricing ; https://ohlc.io/data/historical-stock-prices ; https://ohlc.io/docs/dataset-coverage
+
+C. Alpha Vantage — EXCLUDED AS COMPLETE SOURCE
+- Public free allowance is 25 API requests/day for most datasets. This alone does not establish that the required full-history, adjusted OHLC series for all 19 ETFs and BTC/USD are available under the free entitlement. Current support documentation distinguishes premium-only real-time/15-minute US data; the complete required endpoint/coverage/retention combination is not established.
+- Do not use the free request count as evidence that the full dataset is free. No endpoint was queried.
+- Sources: https://www.alphavantage.co/support/api-key/ ; https://www.alphavantage.co/premium/
+
+D. Tiingo Starter — EXCLUDED
+- Nominally $0, but the reviewed Terms prohibit persistent/durable storage of Tiingo Data and Derived Products on Starter/Trial. This project requires a durable, reproducible local research dataset. A free in-memory-only entitlement is not a viable substitute. Power plans are paid and therefore excluded regardless of any licensing clarification.
+- Source: https://app.tiingo.com/tos/
+
+E. Coin Metrics Community — NOT A FULL-PANEL ALTERNATIVE
+- Community Data is a free non-commercial subset, but it does not supply the required 19 ETF OHLC history. It may remain a separate BTC-only research possibility only if exact venue/market coverage and terms are established; it cannot qualify as the project's provider.
+- Professional/Pro is paid and, under reviewed terms, not eligible for this AI-assisted workflow.
+- Sources: https://github.com/coinmetrics/product-docs/blob/master/docs/packages/coin-metrics-community-data.md ; https://docs.coinmetrics.io/getting-started
+
+F. Stooq — EXCLUDED FROM AUTOMATED INGESTION
+- Historical downloads may be free for personal use, but the public material reviewed does not provide a sufficiently clear affirmative licence for unattended automated collection, persistent repository storage, and the intended research workflow. Current download gating/CAPTCHA also undermines reproducibility. No inference of permission from public accessibility.
+- Could be reconsidered only for manually downloaded, private, personal-use exploratory work if the applicable terms clearly permit it; it is not an approved automated R1 source.
+- Sources: https://stooq.com/ (terms/download pages); third-party operational reports are not treated as licence authority.
+
+G. Nasdaq Data Link / legacy WIKI — EXCLUDED
+- No currently verified free active daily ETF OHLC dataset with the required history was identified. Legacy WIKI EOD is stale/discontinued; free API keys do not make premium publisher datasets free.
+- Source: https://data.nasdaq.com/
+
+H. CoinAPI, Twelve Data, Massive/Polygon, EODHD paid plans, OHLC.io paid plans — EXCLUDED BY COST RULE
+- Any plan or usage path that requires payment is out, even if technically strong or offered with starter credits. Do not spend, create paid accounts, add payment methods, or request paid trials.
+
+DECISION:
+1. No complete 100%-free provider is currently qualified for 19 ETFs + BTC/USD, persistent storage, sufficient historical depth, adjusted OHLC/corporate actions, and reproducible use.
+2. Keep all data ingestion, cross-provider reconciliation and RECON-20 backtesting blocked.
+3. Do not lower the history window, drop instruments, or substitute adjusted-close-only data to make a free tier appear adequate. Such changes require a separate research-design decision.
+4. Continue only non-market-data work: offline validators, schemas, provider terms screening, and reproducibility design. A source may be promoted only if it meets the complete $0-and-rights test without a paid dependency.
+5. The cost rule supersedes earlier wording that described CoinAPI as a leading technical candidate: it is now excluded from the active shortlist because it is not 100% free.
