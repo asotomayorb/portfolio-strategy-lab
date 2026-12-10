@@ -55,21 +55,32 @@ def _get_json(path: str, token: str, timeout: int = 20) -> Any:
         method="GET",
     )
     for attempt in range(4):
+        now = time.monotonic()
+        if _LAST_REQUEST_MONOTONIC is not None:
+            wait = MIN_REQUEST_INTERVAL_SECONDS - (now - _LAST_REQUEST_MONOTONIC)
+            if wait > 0:
+                time.sleep(wait)
         try:
             with urlopen(request, timeout=timeout) as response:
-                return json.loads(response.read().decode("utf-8"))
+                payload = json.loads(response.read().decode("utf-8"))
+            _LAST_REQUEST_MONOTONIC = time.monotonic()
+            return payload
         except HTTPError as exc:
+            _LAST_REQUEST_MONOTONIC = time.monotonic()
             retryable = exc.code == 429 or 500 <= exc.code < 600
             if not retryable or attempt == 3:
                 raise
             retry_after = exc.headers.get("Retry-After") if exc.headers else None
             try:
-                delay = max(float(retry_after), 12.0) if retry_after else 65.0 * (attempt + 1)
+                delay = max(float(retry_after), MIN_REQUEST_INTERVAL_SECONDS) if retry_after else 65.0 * (attempt + 1)
             except (TypeError, ValueError):
                 delay = 65.0 * (attempt + 1)
             time.sleep(delay)
-        finally:
+            # The retry delay itself satisfies the normal request-spacing rule.
+            _LAST_REQUEST_MONOTONIC = time.monotonic() - MIN_REQUEST_INTERVAL_SECONDS
+        except Exception:
             _LAST_REQUEST_MONOTONIC = time.monotonic()
+            raise
 
 
 def _first_record(payload: Any) -> dict[str, Any]:
