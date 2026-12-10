@@ -391,3 +391,17 @@ The 12-second pacing and bounded retry correction therefore resolved the previou
 Files modified: this provider-screen record and `README.md` only. No raw market data, credentials, provider payloads or derived prices were stored. No code, dependencies, strategy, universe or Render configuration changed.
 
 **[PENDIENTE: isolate and validate BTC/USD daily history without repeating the full ETF panel; then complete ETF calendar, corporate-action, adjustment, licensing and independent reconciliation gates. No backtest.]**
+
+
+18. TARGETED BTC/USD HISTORY WORKFLOW — 2026-12-10
+--------------------------------------------------
+Added a manual-dispatch target selector to `.github/workflows/tiingo-coverage.yml`:
+- `btc_only` is the default and requests only BTC/USD from 2011-01-01, with daily history enabled. It does not repeat any ETF quote/history requests.
+- `master20` preserves the full 19-ETF + BTC/USD diagnostic from 2007-01-01.
+- Both paths retain the offline unit-test step and the explicit repository-secret check. Push-triggered runs execute offline tests only; they do not call Tiingo.
+
+The isolated BTC path still uses the existing sequential annual-window implementation and its bounded HTTP 429/5xx retry behavior. The current script aggregates history metadata after all requested windows; a failed window currently causes the crypto history diagnostic to be marked unavailable rather than silently treating a partial series as complete. No raw bars or prices are printed or persisted.
+
+The workflow file was updated in commit d7882701ef84afa369a9f7b8a033c5981bf74d9e. The connected GitHub interface in this session does not expose workflow_dispatch, so no authenticated BTC-only run was launched here. Use Actions → Tiingo market-data coverage → Run workflow, select `btc_only` (default), and inspect the resulting run. A successful job/current quote alone is not a history pass: verify BTC history status, first/last dates, row/date counts, duplicate groups and freshness. If HTTP 429 persists, do not loop repeated runs; verify the applicable Crypto endpoint quota/entitlement and evaluate a separately licensed source.
+
+No provider is approved, no backtest is authorized, and the ETF calendar/corporate-action/adjustment/licensing/independent-reconciliation gates remain open. No secrets, market data, dependencies, strategy, universe or Render configuration changed.
