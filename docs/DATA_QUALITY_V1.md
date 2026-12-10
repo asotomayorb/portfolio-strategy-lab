@@ -1,3 +1,6 @@
+LEGACY LOCAL-DATASET AUDIT — NOT CURRENT PROVIDER EVIDENCE (2026-12-10)
+This report describes an earlier local workbook and historical ticker set. It is retained to explain legacy Phase 1 data handling; its dates, BTC anomalies and usability conclusion do not describe current Tiingo coverage or RECON-20 eligibility. Current data-quality gates are defined in docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt and docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt.
+
 # Dataset validation — v1
 
 Source: BOLSA HISTORICOS corregido.xlsx
