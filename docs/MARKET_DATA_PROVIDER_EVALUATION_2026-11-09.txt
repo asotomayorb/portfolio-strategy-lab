@@ -1,3 +1,6 @@
+ARCHIVE / SUPERSEDED FOR CURRENT PROVIDER DECISIONS (2026-12-10)
+This is a historical technical evaluation for the earlier 13-instrument application scope. It is not the current provider decision record and must not be used to select a source, infer entitlements, or authorize integration. Current authority: docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt and docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt. In particular, any earlier Tiingo history-depth or universe statements are superseded by later dated corrections and authenticated diagnostics below. Preserve this file only as historical context.
+
 MARKET DATA PROVIDER EVALUATION — 2026-11-09
 ================================================
 
