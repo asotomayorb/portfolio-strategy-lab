@@ -1,3 +1,44 @@
+PORTFOLIO STRATEGY LAB — AUTHORITATIVE CURRENT STATUS (2026-12-10)
+======================================================================
+
+READ THIS SECTION FIRST. It supersedes stale status statements in the historical Phase 1/Phase 2 narrative below. The detailed historical protocols/results remain frozen and are not to be rewritten.
+
+ACTIVE WORKSTREAM: RECON-20 R1 DATA ELIGIBILITY
+- Frozen coverage register: 19 ETFs + BTC/USD. VWO replaces EEM; EEM is quarantined. BTC/USD is evaluated from its actual first observed date, not from the ETF 2007 start.
+- RECON-20 R1 is an inventory, data-quality, licensing and independent-reconciliation gate only. No RECON-20 backtest is authorized.
+- Tiingo is a candidate, NOT APPROVED. Twelve Data is NOT APPROVED. No provider may be used for research until all required gates clear.
+- Tiingo BTC preliminary endpoint checkpoint: run 48532756540 returned 5,556 valid/unique daily rows, 2011-08-19 through 2026-12-10, no duplicate groups and freshness pass. This does not prove calendar completeness, UTC bar boundary, exchange aggregation, OHLC correctness, independent reconciliation or licensing.
+- UTC gap/history-quality validator is implemented and has 23 offline tests passed in run 48564303792. That push run skipped all live-data steps; it did not establish actual missing UTC dates.
+- User-launched authenticated BTC-only workflow 48566248244 is currently in progress (as last checked 2026-12-10). Inspect its terminal status before proceeding; do not infer results from its start.
+- Remaining gates: BTC missing UTC dates; authoritative 1day boundary/default historical exchange set/exchangeData coverage; independent BTC OHLC reconciliation; licence/retention rights; ETF native calendars, corporate actions/splits, adjustment semantics and independent OHLC reconciliation.
+
+CURRENT AUTHORITY / DOCUMENT ROUTING
+1. Current universe and architecture: docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt.
+2. Binding R1 rules and instrument register: docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt.
+3. Current provider decisions and candidate status: docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt.
+4. Current run/decision chronology: README.md, latest dated RECON-20 section.
+5. Historical strategy research: Phase 1/1B/2 protocols and reports below; frozen legacy evidence only.
+
+SUPERSEDED / EXPLICITLY EXCLUDED
+- EEM: quarantined; do not use. VWO is the frozen replacement.
+- Twelve Data: NOT APPROVED; its EEM duplicate/conflicting OHLC issue is not repaired by deduplication.
+- TradingView: excluded from automated ingestion, backtesting and OHLC reconciliation.
+- Yahoo Finance automated collection: not accepted as an ingestion/independent validation source absent explicit permission.
+- Alpha Vantage free tier: not a full-history daily-OHLC solution; full history/adjusted daily endpoint require premium entitlement.
+- OHLC.io Free: not a Master-20 source; insufficient symbol coverage/history.
+- EODHD: not approved; earlier coverage/plan assessments are historical only.
+- No backtests, data ingestion, provider purchase or strategy/universe changes until R1 gates are complete and separately authorized.
+
+HISTORICAL PHASE STATUS
+Phase 1 and Phase 1B remain closed and frozen. Phase 2 historical work and extensions remain historical records; the 2026-12-07 audit found the Phase 2A engine does not implement the frozen S3 25% Dip + 25% ATR8 split when ATR8 is active, so affected S3 outputs and the full S1-S4 robustness conclusion remain provisional/blocked pending controlled integrity reruns. This does not authorize reopening definitions or mixing historical Phase results into RECON-20.
+
+DOCUMENT HYGIENE
+Files prefixed/dated as provider or universe drafts may be retained as historical evidence. Their status banners identify whether they are superseded. Do not treat a retained historical document as an active instruction when this section or the binding R1 protocol says otherwise.
+
+----------------------------------------------------------------------
+HISTORICAL RESEARCH MAP CONTINUES BELOW
+----------------------------------------------------------------------
+
 PORTFOLIO STRATEGY LAB — RESEARCH MAP
 ========================================
 
