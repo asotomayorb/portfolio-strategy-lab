@@ -159,6 +159,40 @@ def _crypto_price_record(quote: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
+def _expected_daily_gaps(dates: list[str]) -> dict[str, Any]:
+    """Compare observed BTC dates with every UTC calendar day in the observed span."""
+    normalized = sorted({date.fromisoformat(value).isoformat() for value in dates})
+    if not normalized:
+        return {
+            "expected_daily_dates": 0,
+            "missing_daily_dates": 0,
+            "missing_date_ranges": [],
+            "daily_calendar_complete": False,
+        }
+    first = date.fromisoformat(normalized[0])
+    last = date.fromisoformat(normalized[-1])
+    expected_count = (last - first).days + 1
+    observed = set(normalized)
+    missing = [
+        (first + timedelta(days=offset)).isoformat()
+        for offset in range(expected_count)
+        if (first + timedelta(days=offset)).isoformat() not in observed
+    ]
+    ranges: list[dict[str, str]] = []
+    for missing_day in missing:
+        current = date.fromisoformat(missing_day)
+        if ranges and date.fromisoformat(ranges[-1]["end"]) + timedelta(days=1) == current:
+            ranges[-1]["end"] = missing_day
+        else:
+            ranges.append({"start": missing_day, "end": missing_day})
+    return {
+        "expected_daily_dates": expected_count,
+        "missing_daily_dates": len(missing),
+        "missing_date_ranges": ranges,
+        "daily_calendar_complete": not missing,
+    }
+
+
 def _year_windows(start_date: str, end_date: str) -> list[tuple[str, str]]:
     """Partition long daily requests into non-overlapping calendar-year windows."""
     start = date.fromisoformat(start_date)
@@ -279,7 +313,10 @@ def check_crypto(pair: str, token: str, start_date: str, include_history: bool =
                         raw_date = row.get("date")
                         if not isinstance(raw_date, str):
                             continue
-                        day = datetime.fromisoformat(raw_date.replace("Z", "+00:00")).date().isoformat()
+                        parsed_date = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+                        if parsed_date.tzinfo is None or parsed_date.utcoffset() is None:
+                            continue
+                        day = parsed_date.astimezone(timezone.utc).date().isoformat()
                     except (KeyError, TypeError, ValueError):
                         continue
                     if day in date_ohlc:
@@ -302,7 +339,13 @@ def check_crypto(pair: str, token: str, start_date: str, include_history: bool =
             result["first_valid_daily_date"] = unique_dates[0] if unique_dates else None
             result["last_valid_daily_date"] = last_date
             result["history_freshness_pass"] = bool(last_date and last_date >= freshness_cutoff)
-            result["history_status"] = "available" if unique_dates else "no_history_in_requested_window"
+            calendar_check = _expected_daily_gaps(unique_dates)
+            result.update(calendar_check)
+            result["history_status"] = (
+                "available" if unique_dates and calendar_check["daily_calendar_complete"]
+                else "available_with_missing_utc_days" if unique_dates
+                else "no_history_in_requested_window"
+            )
         except Exception as exc:
             result["valid_daily_ohlc_rows"] = 0
             result["history_status"] = "unavailable"
@@ -360,6 +403,7 @@ def main() -> int:
             "Current reference-price availability gates symbol coverage; history length is informational and never a minimum eligibility requirement.",
             "Newly listed assets are reported with the history actually returned; 52-week indicators remain unavailable until sufficient observations exist.",
             "Crypto Top-of-Book is intentionally not queried; Crypto Prices is used for BTC reference/last price.",
+            "BTC dates are normalized to UTC before comparing observed dates with every expected calendar day between the first and last observations; this checks date gaps but does not establish the provider daily-bar boundary or venue aggregation method.",
             "Crypto daily history is requested in non-overlapping calendar-year windows with explicit startDate/endDate to expose response caps; raw bars are never printed or persisted.",
             "This probe does not authorize trading or validate executable prices.",
         ],
