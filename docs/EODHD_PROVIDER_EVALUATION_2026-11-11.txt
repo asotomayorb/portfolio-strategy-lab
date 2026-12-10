@@ -1,3 +1,6 @@
+ARCHIVE / NOT CURRENT PROVIDER AUTHORIZATION (2026-12-10)
+This is a historical EODHD technical evaluation for an earlier scope. EODHD is not approved for RECON-20, no plan upgrade is authorized, and this document does not supersede the current provider screen. Use docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt as the current decision record. Preserve this file only as historical context; do not treat the proposed EODHD/IBKR architecture or historical plan assumptions as active instructions.
+
 EODHD PROVIDER EVALUATION — 2026-11-11
 ======================================
 
