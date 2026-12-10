@@ -1,3 +1,6 @@
+HISTORICAL PROPOSAL — SUPERSEDED BY FROZEN MASTER-20 (2026-12-10)
+This proposal's EEM-based draft is not the active universe. The frozen Master-20 uses VWO in place of EEM and BTC/USD as a separate asset. Do not implement or backtest this proposal directly. Current authority: docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt and docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt. Retained as the rationale/history of the universe decision.
+
 RESEARCH UNIVERSE PROPOSAL — 2026-12-09
 ========================================
 
