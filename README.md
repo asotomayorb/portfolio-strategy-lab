@@ -2,8 +2,19 @@
 
 Reproducible research comparing investment strategy families before any user-specific strategy.
 
+## CURRENT OPERATING STATUS — 2026-12-10
+
+**Active workstream: RECON-20 R1 data eligibility only.** The frozen panel is 19 ETFs + BTC/USD; VWO replaces EEM. Tiingo remains a candidate, not approved. No RECON-20 backtest or provider ingestion is authorized.
+
+- BTC-only authenticated Tiingo run [48566248244](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48566248244): 5,556 unique daily dates, 37 UTC calendar dates absent in 23 ranges, no duplicate groups, fresh; history_quality_pass=false. This is not yet classified as provider omission until the bar boundary and historical venue set are confirmed.
+- UTC history-quality validator and 23 offline tests are checkpointed; live BTC history remains quality-blocked.
+- Current binding documents: [research map](docs/README_RESEARCH_MAP.txt), [R1 data coverage protocol](docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt), [Master-20 architecture](docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt), and [provider screen](docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt).
+- Phase 1/1B/2 reports below are historical evidence only. Do not run or modify them as part of RECON-20.
+
+**Automation rule:** generic CI runs unit tests only. Legacy Phase 1/2 workflows are manual-dispatch only. Tiingo/Twelve Data push workflows run offline tests only; authenticated provider queries require a deliberate manual dispatch and separate authorization. Do not restore broad push triggers.
+
 ## START HERE
-Read docs/README_RESEARCH_MAP.txt, docs/PHASE1_PROTOCOL.txt, docs/PHASE1B_PROTOCOL.txt, and docs/PHASE2_PROTOCOL.txt before continuing. For Stage 2E execution read docs/PHASE2E_PROTOCOL.txt. For the post-Phase-2 rebalancing extension read docs/PHASE2F_REBALANCE_PROTOCOL.txt.
+For current work, read docs/README_RESEARCH_MAP.txt and the binding RECON-20 R1 protocol/provider screen first. Read Phase 1/1B/2 protocols only when auditing their frozen historical research; they do not govern RECON-20.
 
 ## Separate application workstream — 2026-11-11
 
@@ -11,7 +22,7 @@ The investment application is being simplified and separated from this research 
 
 This repository remains the research record for Phase 1/Phase 2 and provider evaluations. Application source code is intended for a separate GitHub repository; do not add application code or dependencies to the backtest/research engine.
 
-## Current status — 2026-12-07
+## Historical Phase status snapshot — 2026-12-07 (superseded for current work)
 Phase 1 is closed with no robust universal winner. Phase 1B is closed after development + walk-forward screening; later ensemble cost/external/holdout/bootstrap tests were not run. Phase 2 is PROVISIONAL / BLOCKED for S3 revalidation: the 2026-12-07 code audit found that the main Phase 2A engine does not implement the frozen S3 25% Dip + 25% ATR8 split when ATR8 is active. Phase 2D and 2E reuse that engine, so their S3 outputs and the full S1-S4 robustness conclusion are not valid until controlled reruns. See docs/PROJECT_AUDIT_CONTEXT_CONTINUITY_2026-12-07.txt. The current dataset review also found survivorship/selection limitations, a short common history, non-homogeneous expanding history and a 2026-09-11 vs 2026-09-24 coverage discrepancy. See docs/DATASET_BIAS_AND_S0_CASH_BENCHMARK_REVIEW_2026-12-07.txt. S0 (100% monthly DCA) and CASH-ONLY (0% nominal) are now defined as required Phase 2 benchmarks but have NOT been executed. Phase 3 remains blocked; Phase 1C remains proposed only.
 
 Phase 1 compared Buy & Hold, DCA, Momentum, Rotation, Moving Average, Dynamic Allocation and Risk Parity. Value is intentionally omitted until comparable point-in-time historical valuation data are available; it is not treated as a failed strategy.
@@ -766,3 +777,31 @@ Updated `docs/README_RESEARCH_MAP.txt` with the authoritative current RECON-20 s
 Files modified in this step: `docs/MARKET_DATA_PROVIDER_EVALUATION_2026-11-09.txt`, `docs/EODHD_PROVIDER_EVALUATION_2026-11-11.txt`, `docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt`, `docs/CROSS_ASSET_UNIVERSE_PROVIDER_COVERAGE_2026-12-09.txt`, `docs/RESEARCH_UNIVERSE_PROPOSAL_2026-12-09.txt`, `docs/PROTOCOL.md`, `docs/DATA_QUALITY_V1.md`, `docs/README_RESEARCH_MAP.txt`, `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, and `README.md`.
 
 **[PENDIENTE: obtain authoritative Tiingo confirmation of 1day boundary/timezone and historical exchange aggregation/defaults; independently reconcile the 37 BTC UTC-date gaps; complete BTC/ETF OHLC, ETF calendar, corporate-action/split-adjustment and licensing/retention gates. Tiingo remains a candidate, not approved. No RECON-20 backtest.]**
+
+
+## RECON-20 R1 — BTC reconciliation research and workflow safety — 2026-12-10
+
+Authenticated BTC-only diagnostic [48566248244](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48566248244) established 37 missing UTC calendar dates across 23 ranges in the 5,556-date series. This remains a failed historical-quality gate, not a confirmed provider omission; Tiingo's 1day boundary, date label and historical default exchange set are still undocumented publicly.
+
+Independent-source research:
+- CoinAPI is a potential exchange-specific reconciliation source (not approved): its official FAQ documents UTC processing and UTC-midnight 1DAY boundaries, but OHLCV/trades are per exchange and not aggregated. Its standardized bars are derived from trade streams; no bar is emitted when no trades occurred. Historical venue coverage, cost and licence/retention rights remain unverified.
+- Coin Metrics is a secondary candidate (not approved): its market candles are trade-derived and market-specific, but it explicitly forward-fills candles with zero volume when no trades occur. Candle-row presence alone therefore cannot establish trade/calendar completeness.
+- Vendor findings, limits and required checks are recorded in section 22 of docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt. No new provider account, API key, plan or API request was used.
+
+**Workflow audit and correction:** pushes to README/docs had been triggering historical Phase 1 robustness, history comparison, external-universe and reserved-holdout workflows. This was unnecessary and risked producing new legacy reports during RECON-20. Corrected:
+- .github/workflows/ci.yml now runs unit tests only; it no longer launches historical robustness/backtest scripts.
+- .github/workflows/external-validation.yml, history-comparison.yml, and reserved-holdout.yml are manual-dispatch only.
+- Tiingo and Twelve Data push path filters no longer include README or provider draft documents; push runs remain offline tests only, while authenticated queries require manual dispatch.
+- No strategy, universe, historical result, data file, provider approval, dependency or Render setting was changed.
+
+The earlier documentation commit triggered legacy Phase 1 workflows and offline provider tests. Those legacy jobs completed successfully, but they are not RECON-20 evidence. The Twelve Data authenticated job was skipped. The generic test/analysis workflow that ran on the earlier commit completed its historical strategy robustness steps; those outputs are not adopted or used to reopen frozen Phase 1 definitions.
+
+Validation of the trigger correction is running on the new commits; check the linked Actions before treating it as complete:
+- [Unit tests after workflow-only change](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48573005629)
+- [Unit tests after provider trigger changes](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48573053383)
+- [Tiingo offline tests](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48573053455)
+- [Twelve Data offline tests; authenticated job is manual-only](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48573053450)
+
+Files changed in this continuation: .github/workflows/ci.yml, .github/workflows/external-validation.yml, .github/workflows/history-comparison.yml, .github/workflows/reserved-holdout.yml, .github/workflows/tiingo-coverage.yml, .github/workflows/twelve-data-coverage.yml, docs/README_RESEARCH_MAP.txt, docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt, and README.md.
+
+**[PENDIENTE: obtain Tiingo's written 1day boundary and historical venue-set methodology; if available, inspect historical exchangeData metadata without emitting/storing prices; independently reconcile the 37 BTC date gaps against matching UTC per-venue data and verified licence terms; complete ETF calendars, corporate actions/split adjustment, OHLC reconciliation and licensing. Tiingo and alternate providers remain unapproved. No RECON-20 backtest.]**
