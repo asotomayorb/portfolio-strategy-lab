@@ -405,3 +405,25 @@ The isolated BTC path still uses the existing sequential annual-window implement
 The workflow file was updated in commit d7882701ef84afa369a9f7b8a033c5981bf74d9e. The connected GitHub interface in this session does not expose workflow_dispatch, so no authenticated BTC-only run was launched here. Use Actions → Tiingo market-data coverage → Run workflow, select `btc_only` (default), and inspect the resulting run. A successful job/current quote alone is not a history pass: verify BTC history status, first/last dates, row/date counts, duplicate groups and freshness. If HTTP 429 persists, do not loop repeated runs; verify the applicable Crypto endpoint quota/entitlement and evaluate a separately licensed source.
 
 No provider is approved, no backtest is authorized, and the ETF calendar/corporate-action/adjustment/licensing/independent-reconciliation gates remain open. No secrets, market data, dependencies, strategy, universe or Render configuration changed.
+
+
+19. AUTHENTICATED BTC/USD HISTORY DIAGNOSTIC — RUN 48532756540 — 2026-12-10
+----------------------------------------------------------------------------
+Inspected user-supplied Actions run https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48532756540 and its job logs. The workflow completed successfully on commit `125c7c0f17aac58e6f4d2011ff43b48f575944bb`; all 20 Tiingo offline tests passed, the Actions secret check passed, the isolated BTC/USD diagnostic completed, and the full Master-20 step was correctly skipped.
+
+BTC/USD result from Tiingo Crypto Prices:
+- Pair metadata passed for BTC/USD; current reference close and timezone-aware timestamp were present (2026-12-10T00:00:00+00:00).
+- Requested daily history from 2011-01-01 through 2026-12-10 in 16 non-overlapping calendar-year windows.
+- 5,556 valid daily OHLC rows and 5,556 unique dates.
+- First valid daily date: 2011-08-19. Last valid daily date: 2026-12-10.
+- Duplicate date groups: 0; conflicting duplicate date groups: 0.
+- Freshness check passed; history status and symbol coverage check passed.
+- No raw OHLC prices were emitted or persisted; no artifact was uploaded.
+
+This resolves the previous BTC history HTTP 429 blocker and establishes preliminary continuous-looking date coverage metadata from the first observed BTC series date through the run date. It does not establish that every expected UTC calendar day is present: a zero duplicate count and row count equal to unique-date count do not prove no missing dates. Nor does it establish the provider's UTC daily boundary, exchange aggregation/venue methodology, OHLC correctness, independent reconciliation, licence/storage entitlement or executable market-data suitability. Validate expected daily calendar gaps explicitly and independently reconcile sampled/full OHLC before any R1 approval. BTC has no 2007-2011 coverage; the first observed date is 2011-08-19 and should be assessed against the declared BTC market-history start, not the ETF inception target.
+
+The successful BTC-only diagnostic is not a 20-instrument historical pass and does not approve Tiingo. The 19 ETF calendar, corporate-action/split-adjustment, licensing and independent-reconciliation gates remain open. No backtest is authorized.
+
+Files modified in this follow-up: this provider-screen record and `README.md` only. No code, dependencies, strategy, universe, credentials, raw market data, provider payloads, derived prices or Render configuration changed.
+
+**[PENDIENTE: validate BTC expected UTC daily-session gaps, day-boundary and exchange aggregation; complete independent OHLC reconciliation and licensing review; complete ETF calendar/corporate-action/adjustment gates. No provider approval or backtest.]**
