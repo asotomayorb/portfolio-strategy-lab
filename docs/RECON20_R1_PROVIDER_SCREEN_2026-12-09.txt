@@ -724,8 +724,8 @@ G. Nasdaq Data Link / legacy WIKI — EXCLUDED
 - No currently verified free active daily ETF OHLC dataset with the required history was identified. Legacy WIKI EOD is stale/discontinued; free API keys do not make premium publisher datasets free.
 - Source: https://data.nasdaq.com/
 
-H. CoinAPI, Twelve Data, Massive/Polygon, EODHD paid plans, OHLC.io paid plans — EXCLUDED BY COST RULE
-- Any plan or usage path that requires payment is out, even if technically strong or offered with starter credits. Do not spend, create paid accounts, add payment methods, or request paid trials.
+H. CoinAPI, Twelve Data paid tiers, Massive/Polygon, EODHD paid plans, OHLC.io paid plans — EXCLUDED BY COST RULE
+- Any plan or usage path that requires payment is out, even if technically strong or offered with starter credits. Twelve Data Basic is assessed separately in section 29 because it is a genuine $0 tier; any upgrade, paid add-on or paid endpoint remains excluded. Do not spend, create paid accounts, add payment methods, or request paid trials.
 
 DECISION:
 1. No complete 100%-free provider is currently qualified for 19 ETFs + BTC/USD, persistent storage, sufficient historical depth, adjusted OHLC/corporate actions, and reproducible use.
