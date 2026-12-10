@@ -261,3 +261,34 @@ def test_crypto_history_uses_explicit_annual_windows_and_aggregates_dates(monkey
     assert result["last_valid_daily_date"] == "2026-01-01"
     assert result["history_chunks_requested"] == 3
     assert result["history_freshness_pass"] is False
+
+
+def test_get_json_retries_rate_limit_and_honors_retry_after(monkeypatch):
+    from urllib.error import HTTPError
+    from io import BytesIO
+
+    calls = {"count": 0}
+    sleeps = []
+    class Headers(dict):
+        pass
+
+    def fake_urlopen(request, timeout=20):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise HTTPError(request.full_url, 429, "rate limited", Headers({"Retry-After": "3"}), BytesIO(b""))
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return b'{"ok": true}'
+        return Response()
+
+    monkeypatch.setattr(probe, "urlopen", fake_urlopen)
+    monkeypatch.setattr(probe.time, "sleep", lambda seconds: sleeps.append(seconds))
+    monkeypatch.setattr(probe.time, "monotonic", lambda: 100.0)
+    monkeypatch.setattr(probe, "_LAST_REQUEST_MONOTONIC", None)
+    assert probe._get_json("/test", "token") == {"ok": True}
+    assert calls["count"] == 2
+    assert sleeps == [12.0]
