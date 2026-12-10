@@ -1,0 +1,85 @@
+RECON-20 R1 — ZERO-COST PROVIDER REASSESSMENT
+Date: 2026-12-10
+Status: [PENDIENTE: public-document screen only; no provider approved and no API/catalogue request made]
+Scope: research only. No market-data retrieval, reconciliation, backtest or investment-performance analysis.
+
+1. MARKET HISTORY (GETMARKETHISTORY) — CONDITIONAL PARTIAL CANDIDATE
+------------------------------------------------------------------
+Public documentation reviewed:
+- https://getmarkethistory.com/docs/terms
+- https://getmarkethistory.com/docs/limits
+- https://getmarkethistory.com/docs/coverage
+- https://getmarkethistory.com/docs/datasets-live
+- https://getmarkethistory.com/docs/guides/download-historical-price-data/
+- https://getmarkethistory.com/data/stocks/us/
+- https://getmarkethistory.com/coverage/
+
+Cost:
+- Public pricing/docs advertise a free account allowance of 250,000 bars per month for 1h and longer timeframes, including daily bars. No subscription is needed to use that allowance.
+- The same service offers paid one-off bars and paid plans. These are NOT permitted under the user's hard 100%-free rule. Never buy bars, subscribe, follow a 402 payment prompt, or configure a client to pay automatically.
+- Terms state the free monthly allowance is granted on account use; the balance endpoint and per-key monthly caps allow remaining free bars/spend to be monitored. Before any future request, set a strict key monthly cap within the free allowance and disable all payment automation. Do not create an account or key during this research step.
+- Terms permit storage, processing and analysis for the user's own internal research/backtesting, prohibit bulk redistribution of raw data, and state that the licence for lawfully received data survives plan end. This is materially clearer for retention than the Twelve Data wording, but third-party data rights and any changes to free allowance still need monitoring.
+- The vendor may change prices/allowances with notice. The $0 rule means this source is viable only while the exact required use remains within a no-payment free allowance; if a required feature or volume moves behind payment, exclude it.
+
+Potential ETF utility:
+- The stocks/us dataset says it includes US-listed stocks and ETFs, including delisted tickers, from the US consolidated tape. Daily bars represent regular session 09:30–16:00 New York; extended hours are separate.
+- Raw OHLC is stored as traded. Split/dividend/corporate-action data is published alongside; bars can be queried with split or all adjustments. This could support independent split-aware OHLC checks and event continuity tests.
+- Public coverage pages conflict in apparent aggregate first dates: dataset summary reports daily bars from 2017-05-15, while the stock page describes earlier stored history for other timeframes and instrument-specific history. Exact per-symbol daily coverage must be established from the free catalogue before claiming the 19-ETF panel is covered.
+- The published dataset says it is refreshed daily, but bars are considered fresh only after sessions are at least 48 hours old.
+- This is potentially useful as a recent-history independent source for US ETFs, not yet a complete historical source.
+
+BTC limitation:
+- The documented crypto/spot universe is Binance spot pairs quoted in USDT, including BTCUSDT; it is not BTC/USD and is a single-venue series, not a multi-venue USD aggregate.
+- Binance's own 1-second bars are present only for seconds with at least one trade; seconds with no trade are absent. This avoids confusing a filled zero-trade bar with observed trades, but the series is not directly comparable to Tiingo BTC/USD without a separate, explicit currency/venue methodology.
+- The broad dataset's earliest 1-second history is 2013-09-11, but each pair starts at listing. Exact BTCUSDT first date and daily-bar availability are not established by the static page. It cannot be assumed to cover Tiingo's 2011–2015 gap interval.
+- Therefore it does not satisfy the frozen BTC/USD instrument requirement and cannot be used as a direct BTC/USD reconciliation source.
+
+Free-quota feasibility:
+- 250,000 monthly bars appears generous for a bounded 20-instrument daily metadata/quality sample, but the actual per-symbol row counts, daily history and request cost must be checked using the free catalogue before any authenticated pull.
+- The free catalogue and free daily preview are documented as no-key and unmetered/not billed, but this reassessment did not call them. Any future catalogue inspection must be explicitly scoped to metadata only; no price rows are to be retrieved until candidate approval and user authorization.
+
+Decision:
+- CONDITIONAL PARTIAL CANDIDATE for recent US ETF split-aware OHLC research, subject to exact per-ticker daily coverage and free-quota checks.
+- INELIGIBLE as the sole Master-20 provider because BTCUSDT is not BTC/USD and is single-venue; full ETF daily history from the required start is not yet proven.
+- No API call, catalogue request, account creation, API key, payment, download, code change or workflow dispatch was made.
+
+2. STASHGAMMA — ETF-ONLY LEAD, NOT APPROVED
+-------------------------------------------
+Public docs reviewed:
+- https://stashgamma.com/free-stock-data-api
+- https://www.stashgamma.com/developer-docs
+- https://www.stashgamma.com/stock-market-api-comparison
+
+- Advertises a no-card, no-trial, $0 API with 800 requests/day, 4,000/week and up to 20 years of daily US stock/ETF history.
+- Its own comparison page says it has no crypto, no dividend-adjusted prices, and no point-in-time history; the developer docs say prices are split-adjusted at source, with no published adjustment factors, and full history is regenerated/overwritten nightly.
+- This could be a supplemental ETF-only recent/longer-history check if licence terms and exact per-symbol coverage are established. The public pages reviewed do not provide sufficiently clear controlling data licence, retention, redistribution and derived-output terms for this research use.
+- No BTC/USD coverage is advertised. Therefore it cannot satisfy Master-20 alone.
+- Do not create an account or request data until the licence/retention terms are independently located and reviewed. It remains an unapproved lead, not a provider recommendation.
+
+3. TWELVE DATA BASIC — KEEP CONDITIONAL, ADD TWO SPECIFIC GATES
+-----------------------------------------------------------------
+Official public documentation:
+- https://twelvedata.com/pricing
+- https://twelvedata.com/terms
+- https://support.twelvedata.com/en/articles/5332349-commercial-and-personal-usage
+- https://twelvedata.com/exchanges/digital_currency
+
+- Basic is advertised at $0/month with 800 API credits/day; US ETF and crypto market data are advertised.
+- The support usage article says Basic is not licensed for commercial use and businesses may use it only to evaluate the API. The individual pricing page describes personal/internal use, while the Terms define Internal Use as internal business purposes. Written confirmation for this individual's private research remains necessary.
+- Terms limit retention to the period permitted by subscription and require deletion of Data within 30 days after termination/expiration. Persistent local retention while Basic remains active, and permitted retention of metadata/derived outputs after closure, remain unresolved.
+- The BTC/USD listing on the crypto exchange page is labelled a "Trial symbol". This creates an additional unresolved entitlement question: public Basic crypto availability does not prove that BTC/USD itself is included in Basic rather than merely a trial/demo symbol. Require written confirmation of exact BTC/USD Basic entitlement, pair venue/aggregation and UTC daily boundary.
+- Daily OHLC is described as split-adjusted, but Basic does not include the Dividends/Splits reference endpoints. Dividend-adjusted total-return series and event-level split verification cannot be assumed.
+- The previous EEM diagnostic defect remains instrument-specific quarantine evidence: 1,615 excess duplicate rows and 604 conflicting duplicate-date groups. Do not deduplicate or use EEM.
+
+Decision:
+- Keep Twelve Data Basic as a conditional broad-panel research candidate, not approved.
+- No API call, account creation, API key, payment method or download was made.
+
+4. UPDATED SOURCE PRIORITY / STOP RULES
+---------------------------------------
+A. Twelve Data Basic: conditional candidate for the complete panel, but personal-use, retention and exact BTC/USD Basic entitlement must be cleared in writing.
+B. Market History: conditional partial candidate for recent US ETF checks; BTCUSDT is not BTC/USD and daily ETF coverage needs per-symbol metadata confirmation.
+C. StashGamma: ETF-only lead with apparently broad free coverage, but licence/retention terms are not sufficiently established and crypto is absent.
+D. Tiingo Starter, paid Tiingo tiers, CoinAPI, paid Coin Metrics, paid EODHD/OHLC.io tiers and any paid bars/plans remain excluded under the permanent $0 rule.
+
+No provider is approved. No data retrieval, ingestion, reconciliation or backtest is authorized. Continue only public-document research and offline schema/validator work. Any future use of a free service must have a hard spend cap of zero paid units, no payment method or pay-per-request path, and a free allowance proven sufficient for the complete pre-registered request. If it is not sufficient, stop rather than pay or silently reduce the panel.
