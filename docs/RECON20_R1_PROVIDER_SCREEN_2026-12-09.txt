@@ -591,3 +591,64 @@ Status / decision:
 - Coin Metrics remains NOT APPROVED pending plan, historical trade coverage and licensing/retention review.
 - No new provider API calls, data downloads, account creation, purchases, code/dependency changes, or backtests were made in this review.
 - No Render configuration changes.
+
+
+25. COINAPI CUSTOMER AGREEMENT — INTERNAL-USE SCOPE AND RETENTION NOT FULLY CLEARED — 2026-12-10
+------------------------------------------------------------------------------------------------
+Official legal page reviewed: https://www.coinapi.io/legal (Customer Agreement effective 2025-08-18; AUP and privacy policy are incorporated).
+
+Confirmed:
+- The Customer Agreement grants access/use for "internal business purposes only" (section 1.2). CoinAPI's explanatory Usage Policy lists quantitative research, portfolio management and internal trading systems as typical internal-use examples, but that guidance does not override the agreement.
+- The Customer Agreement states the customer is responsible for third-party Data Source restrictions and any additional licences required for underlying external sources (section 2.3).
+- The Agreement does not provide a clear, express grant in the reviewed text for indefinite local retention of CoinAPI market-data responses after subscription termination, nor a sufficiently detailed definition of permissible derived outputs for this research workflow. Section 5.7 (deletion of "Your Data") concerns material the customer submits to CoinAPI, not necessarily CoinAPI's market data delivered to the customer; do not confuse the two.
+- The standard Agreement prohibits reselling/wholesaling the service and permits suspension for excessive or unreasonable usage. Usage credits are prepaid; a Pay-As-You-Go balance can incur additional charges if credits are insufficient.
+- The public Usage Policy describes internal quantitative research and AI/ML workflows as typical internal use. However, the binding Agreement's "internal business purposes" language leaves a material question for an individual conducting personal portfolio research rather than a company. The provider must confirm eligibility for an individual account and this exact private research use in writing.
+- CoinAPI's current public pricing/FAQ describes a metered Pay-As-You-Go model, no traditional free plan, and $25 in starting credits only after signup/API-key generation and verified payment method. For limit-based OHLCV requests, every 100 returned data points counts as one REST credit (rounded up / at least one credit per successful request). The first published daily tier is $5.26 per 1,000 credits, with lower rates at higher daily volume. Pricing and billing are dynamic; no account, card or API key was created.
+- Historical OHLCV is per symbol_id (e.g. venue-specific BTC/USD). Official docs say the endpoint can return the nearest available bars on the same UTC date if the requested window has no trades; FAQ says a no-trade period does not produce OHLC values and include_empty_items can return interval boundaries only. Exact behavior must be tested with controlled, provider-approved requests before classifying a missing date.
+- CoinAPI's FAQ says its OHLCV is derived from trade data and standardized from its own real-time trade stream; it can differ from an exchange's native chart. This makes it useful as a consistent independent per-venue feed, but not a perfect reconstruction of any venue's own chart or Tiingo's unknown aggregate.
+
+Decision:
+- CoinAPI is now the leading *technical candidate* for a controlled independent BTC venue check, but remains NOT APPROVED for data access or storage.
+- Before use, obtain written answers on: (a) whether an individual natural person may use the Market Data API for private personal portfolio research/backtesting under the "internal business purposes" grant; (b) whether historical OHLCV/trade data may be stored indefinitely in a private local research database/repository and what deletion duties apply after termination/downgrade; (c) permitted use/retention of derived statistics, test outputs and model/backtest results; (d) whether personal use of AI tools with CoinAPI data is permitted under the Agreement and Usage Policy; (e) whether the provider has sublicensing/redistribution rights for each requested BTC/USD venue and the user's territory; (f) exact coverage/depth and credits for BTC/USD on each relevant venue; (g) behavior of same-UTC-date nearest bars and include_empty_items for 1DAY intervals.
+- Do not infer permission from the marketing page's AI/quantitative-research examples or from availability of the $25 starting credit.
+
+Official sources reviewed:
+https://www.coinapi.io/legal
+https://www.coinapi.io/usage-policy
+https://www.coinapi.io/products/market-data-api/pricing
+https://www.coinapi.io/products/market-data-api/faq
+https://www.coinapi.io/products/market-data-api/docs/rest-api/ohlcv/ohlcv/symbol_id/history/get
+
+26. COIN METRICS TERMS — PRO DATA CANNOT BE ROUTED THROUGH AI; COMMUNITY IS A NARROW UNVERIFIED FALLBACK — 2026-12-10
+---------------------------------------------------------------------------------------------------------------
+Official public documents reviewed:
+- Master Terms PDF: https://coinmetrics.io/wp-content/uploads/2025/01/Master-Terms-Jan-6-2025.pdf
+- Community Data documentation: https://github.com/coinmetrics/product-docs/blob/master/docs/packages/coin-metrics-community-data.md
+- API access documentation: https://github.com/coinmetrics/product-docs/blob/master/docs/access-our-data/api/README.md
+- Historical trades documentation: https://github.com/coinmetrics/docs-website/blob/master/market-data/market-data-overview/market-trades.md
+
+Professional/contracted data:
+- The public Master Terms grant storage on a customer-owned database or hosted computer application restricted to the customer's own use (section 1.2), subject to the Agreement and applicable Order Form.
+- The same Terms expressly prohibit using CM Services or any data therein to input into, develop, train, improve, generate output from, or otherwise in relation to any AI System (section 5.2(ix)). This is incompatible with sending professional Coin Metrics market data or outputs derived from it into ChatGPT/another AI system. No such data has been requested or provided here.
+- Terms require use only for the customer's own internal business purposes (section 5.1); an individual's personal investing/research eligibility needs confirmation in the Order Form/provider response.
+- On termination/expiration, access rights cease and the customer must expunge the Services, subject to the agreement's limited confidentiality/legal retention provisions (section 3.4). Storage is therefore not equivalent to perpetual retention rights.
+- The public PDF is dated January 6, 2025; the current controlling Order Form and any newer amendments must be obtained before reliance.
+
+Community data:
+- Coin Metrics describes Community Data as a free subset of Network Data Pro and Market Data Pro, available under a Creative Commons licence for community use; the API documentation says it is non-commercial and some endpoints require no API key.
+- This does NOT establish that the specific BTC market-candles or historical market-trades endpoints, required venues, or full 2011–2026 history are included in the Community tier. Availability is concept- and market-specific. Current market coverage and Community limits must be confirmed from the public coverage catalogue/terms before use.
+- Community access is limited to 10 requests per 6 seconds per IP. Most professional data requires an API key and contact with Coin Metrics.
+- Coin Metrics trade history documentation states BTC history begins with Mt.Gox in July 2010, but coverage depth depends on the venue and its ability to expose historical trades. Some venues expose only short recent histories. This does not guarantee the exact exchanges needed for Tiingo reconciliation.
+
+Decision:
+- Coin Metrics Professional remains NOT APPROVED for this AI-assisted workflow unless a written exception/approved non-AI processing architecture is obtained; no professional data may be passed into this assistant.
+- Community data remains an unverified, potentially useful non-commercial fallback only if the exact required BTC venue candles/trades are included under its licence and limits. Do not query or store until that coverage and licence are confirmed.
+- Do not use Coin Metrics candles as proof of trading activity without checking trade count/volume; its documented no-trade candle fill-forward behavior remains applicable.
+- No Coin Metrics API request, account creation, API key, download, purchase, or data transfer to an AI system was made.
+
+UPDATED PROVIDER DECISION:
+1. Tiingo: PAUSED / NOT APPROVED pending written clarification of Section 1.6(c), exact plan, retention and AI conditions.
+2. CoinAPI: LEADING TECHNICAL CANDIDATE, NOT APPROVED pending confirmation that individual personal research is within licence scope, retention/derived-data rights, venue/source rights and same-day nearest-bar semantics.
+3. Coin Metrics Pro: NOT APPROVED for AI-assisted data workflow due explicit AI System restriction; potentially usable only in a separate non-AI workflow with eligible customer/order terms.
+4. Coin Metrics Community: UNVERIFIED FALLBACK; verify exact market data coverage, non-commercial licence and retention conditions.
+5. No provider is approved; BTC remains blocked; no backtest or ingestion is authorized.
