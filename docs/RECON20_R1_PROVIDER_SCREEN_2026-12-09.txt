@@ -557,3 +557,37 @@ UPDATED SEQUENCE / DECISION:
 4. Consider CoinAPI only if Coin Metrics lacks the required venue/date coverage or rights; validate endpoint nearest-bar behavior and request cost before any pull.
 5. Before either provider is queried, confirm exact plan entitlement, historical depth, storage/retention, derived-output and backtest permissions in writing. No provider, plan or data source is approved by this screen.
 6. Keep BTC blocked; do not fill Tiingo bars, do not treat synthetic zero-volume candles as real observations, and do not start RECON-20 backtests.
+
+
+24. TIINGO TERMS REVIEW — MATERIAL DATA-USE RESTRICTIONS IDENTIFIED — 2026-12-10
+--------------------------------------------------------------------------------
+Official Tiingo Terms of Use reviewed at https://app.tiingo.com/tos/ . The page states a last-updated date of 2026-12-03. This is a public-document screen, not legal advice and not proof of which version the account holder has accepted or when notice was delivered.
+
+Material provisions relevant to this research:
+- Starter and Trial plans prohibit persistent/durable storage of both Tiingo Data and Derived Products. Processing is limited to transient volatile memory/non-persistent cache and must be removed before the process/job/session ends.
+- Eligible paid plans permit persistence only while the subscription remains active and only within the plan/Terms. Upon cancellation, expiration, termination or downgrade to Starter/Trial, Tiingo Data must be deleted from all controlled systems, including logs, archives and backups. Derived Products may be retained only if they satisfy the non-substitution and non-reconstruction tests.
+- The Terms explicitly list "using Tiingo Data to validate, reconcile, or confirm another dataset" as a prohibited Derived Product/use. This directly affects the proposed cross-provider BTC reconciliation. The wording is asymmetric: it prohibits using Tiingo Data to validate another dataset; it does not clearly answer whether an independent dataset may be used to validate Tiingo, or whether a two-way comparison is permitted. Do not conduct any Tiingo-vs-independent-source reconciliation until Tiingo confirms the intended direction and exact workflow in writing.
+- An active Power or Power Commercial subscription permits creation, validation and backtesting of Predictive Models only for the user's own internal purposes and subject to the other Derived Product restrictions. Starter/Trial plans do not grant this right. A strategy-research backtest under this repository should be explicitly confirmed as covered by the relevant plan.
+- Generative AI training or use of Tiingo data in connection with an AI developer's model/product/service requires an Enterprise License. Query-based use with an AI tool is permitted only if the provider meets Tiingo's Approved Inference Provider conditions (including ZDR or no-training setting), and the outputs do not expose Tiingo data. The Terms list OpenAI as an example only while those conditions are met. Do not submit Tiingo data to ChatGPT or another AI tool unless the applicable account/deployment setting and data-retention conditions have been verified first.
+- Redistribution requires separate permission/license; standard internal-use rights do not authorize exposing raw or reconstructable market data to other people or services.
+
+Implications for RECON-20:
+1. Suspend any further Tiingo data retrieval, retention, transformation for cross-provider reconciliation, or backtest until the actual subscribed plan, accepted Terms, notice/effective date, retention rights and permitted research use are confirmed.
+2. Ask Tiingo in writing whether: (a) the BTC/ETF API data may be used in this private repository's R1 data-quality checks; (b) Tiingo data may be compared against Coin Metrics/CoinAPI specifically to validate Tiingo's own coverage/OHLC, without using Tiingo to validate the other source; (c) the requested reconciliation itself is prohibited by Section 1.6(c); (d) the intended strategy research/backtesting is permitted under the user's exact plan; (e) the specific data and derived metadata may be stored in private GitHub Actions logs/repository, and for how long; (f) query-based analysis through ChatGPT is permitted for the user's account/settings.
+3. Preserve the existing safety design: do not print or persist raw OHLC, API tokens, full provider payloads or reconstructable price sequences. Note that metadata-only output is not automatically permitted under the Terms; its retention must also satisfy Derived Product requirements and plan conditions.
+4. Do not assume the earlier successful authenticated run or possession of an API key establishes a license to retain data, backtest, reconcile, or use AI tools.
+
+Source: Tiingo Terms of Use, last updated 2026-12-03, sections 1.6(a)–(c), 1.7(a)–(d), and redistribution provisions. Public source reviewed 2026-12-10:
+https://app.tiingo.com/tos/
+
+CoinAPI terms screen:
+- CoinAPI's public Usage Policy describes internal quantitative research, portfolio management and internal dashboards as typical internal-use cases; redistribution of raw/normalized data and customer-facing access may require additional licensing. The policy itself directs users to the Customer Agreement for binding terms.
+- This is potentially more straightforward for private internal research than public redistribution, but the exact account contract, storage/retention rights, and use of derived outputs still require review before a query or subscription.
+- Official reference: https://www.coinapi.io/usage-policy
+
+Status / decision:
+- Tiingo remains NOT APPROVED for further data operations until written clarification and plan/Terms review.
+- CoinAPI remains NOT APPROVED pending actual Customer Agreement, exact pricing/credit cost, market coverage and retention rights.
+- Coin Metrics remains NOT APPROVED pending plan, historical trade coverage and licensing/retention review.
+- No new provider API calls, data downloads, account creation, purchases, code/dependency changes, or backtests were made in this review.
+- No Render configuration changes.
