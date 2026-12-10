@@ -376,3 +376,18 @@ The request pacing was previously six seconds (up to ten calls/minute), with no 
 Files modified: `scripts/validate_tiingo_coverage.py`, `tests/test_tiingo_coverage.py`, `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, and `README.md`. No credentials, raw bars, provider payloads, or derived price data were stored. No dependency, strategy, universe, or Render configuration changed.
 
 **[PENDIENTE: run the updated offline tests and repeat the authenticated Tiingo coverage probe with conservative pacing/retries; then validate ticker-level history, calendar completeness, corporate actions, licensing and independent reconciliation. No backtest.]**
+
+
+## 17. Tiingo authenticated run 48471441302 — ETF history passes; BTC history still rate-limited — 2026-12-10
+
+Inspected user-supplied Actions run [48471441302](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48471441302). The workflow completed successfully on commit `e7b9c687abf907c639fde0b8f1a6f75cf43194ee`. The offline Tiingo suite passed 20/20 and the repository secret check passed. All 20/20 Master-20 instruments passed the current reference-price endpoint/timestamp check.
+
+All 19 ETFs returned valid daily OHLC rows from their previously observed inception dates through 2026-12-09: most begin 2007-01-03; HYG 2007-04-11; EMB 2007-12-19; BIL 2007-05-30. Counts ranged from 4,915 (BIL) to 5,016 (most long-history ETFs). This confirms preliminary date bounds and syntactically valid OHLC rows only; it does not establish complete exchange-session coverage, duplicate integrity, adjustment semantics, corporate-action correctness, independent reconciliation or licensing eligibility.
+
+BTC/USD current price metadata passed (pair metadata, positive reference close and timezone-aware timestamp). Its daily-history request nevertheless failed with HTTP 429 Too Many Requests. The workflow's top-level `all_passed: true` and 20/20 coverage metric gate current reference-price availability only; they must not be interpreted as a 20/20 historical-data pass. No artifact was uploaded, and no BTC history date bounds/counts were returned in this run.
+
+The 12-second pacing and bounded retry correction therefore resolved the previous broad rate-limit failure sufficiently for all 19 ETF histories and all 20 current quotes, but did not yet establish a successful BTC historical pull. Do not infer BTC history availability, approve Tiingo, or start a backtest. Next isolate BTC/USD history from the 19 ETF requests (prefer a dedicated targeted diagnostic with explicit date windows and slower provider-compliant pacing) and capture metadata per window; if Tiingo continues returning 429, assess its applicable crypto endpoint rate limits/entitlement and a separately licensed crypto source. Keep BTC historical eligibility blocked until verified.
+
+Files modified: this provider-screen record and `README.md` only. No raw market data, credentials, provider payloads or derived prices were stored. No code, dependencies, strategy, universe or Render configuration changed.
+
+**[PENDIENTE: isolate and validate BTC/USD daily history without repeating the full ETF panel; then complete ETF calendar, corporate-action, adjustment, licensing and independent reconciliation gates. No backtest.]**
