@@ -31,7 +31,7 @@ SUPERSEDED / EXPLICITLY EXCLUDED
 - Alpha Vantage free tier: not a full-history daily-OHLC solution; full history/adjusted daily endpoint require premium entitlement.
 - OHLC.io Free: not a Master-20 source; insufficient symbol coverage/history.
 - EODHD: not approved; earlier coverage/plan assessments are historical only.
-- No backtests, data ingestion, provider purchase or strategy/universe changes until R1 gates are complete and separately authorized.
+- No backtests, data ingestion, provider purchase or strategy/universe changes until R1 gates are complete and separately authorized. Any provider requiring payment for the required universe/history is permanently excluded unless the user explicitly changes the 100%-free constraint.
 
 HISTORICAL PHASE STATUS
 Phase 1 and Phase 1B remain closed and frozen. Phase 2 historical work and extensions remain historical records; the 2026-12-07 audit found the Phase 2A engine does not implement the frozen S3 25% Dip + 25% ATR8 split when ATR8 is active, so affected S3 outputs and the full S1-S4 robustness conclusion remain provisional/blocked pending controlled integrity reruns. This does not authorize reopening definitions or mixing historical Phase results into RECON-20.
@@ -115,3 +115,7 @@ The next prospective step is registered in docs/RECON20_R1_DATA_COVERAGE_PROTOCO
 
 RECON-20 R1 PROVIDER SCREEN — 2026-12-09
 Preliminary public-documentation screen is recorded in docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt. EODHD is the leading candidate for private validation on advertised history/coverage and explicit private backtesting permissions, but public derived outputs are not automatically permitted and require written clarification. OHLC.io has strong adjustment/metadata features, but Developer lacks crypto and has only five years; Pro includes crypto but has 15 years and internal-use rights, with public derived outputs requiring clarification. Massive/Polygon terms restrict publication absent written permission. Yahoo automation and Stooq licensing are not accepted at this stage. No provider or plan is approved; no subscription or data retrieval was initiated.
+
+
+ZERO-COST PROVIDER FILTER — 2026-12-10
+The user's hard constraint is 100% free on an ongoing basis: no subscription, temporary trial, paid credits, paid data-depth extension or essential paid feature. The screen in section 28 excludes all sources that fail this rule or cannot cover the full 19-ETF + BTC/USD panel with persistent storage and permitted use. No complete provider is currently approved. Do not reopen paid options merely because they offer a free trial, sample, or short history.
