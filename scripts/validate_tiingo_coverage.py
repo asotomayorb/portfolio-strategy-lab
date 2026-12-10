@@ -17,7 +17,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 API_ROOT = "https://api.tiingo.com"
 DEFAULT_ALLOCATION = ROOT / "portfolio_allocation.csv"
-MIN_REQUEST_INTERVAL_SECONDS = 6.0
+MIN_REQUEST_INTERVAL_SECONDS = 12.0
 _LAST_REQUEST_MONOTONIC: float | None = None
 
 
@@ -54,11 +54,22 @@ def _get_json(path: str, token: str, timeout: int = 20) -> Any:
         },
         method="GET",
     )
-    try:
-        with urlopen(request, timeout=timeout) as response:
-            return json.loads(response.read().decode("utf-8"))
-    finally:
-        _LAST_REQUEST_MONOTONIC = time.monotonic()
+    for attempt in range(4):
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except HTTPError as exc:
+            retryable = exc.code == 429 or 500 <= exc.code < 600
+            if not retryable or attempt == 3:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay = max(float(retry_after), 12.0) if retry_after else 65.0 * (attempt + 1)
+            except (TypeError, ValueError):
+                delay = 65.0 * (attempt + 1)
+            time.sleep(delay)
+        finally:
+            _LAST_REQUEST_MONOTONIC = time.monotonic()
 
 
 def _first_record(payload: Any) -> dict[str, Any]:
