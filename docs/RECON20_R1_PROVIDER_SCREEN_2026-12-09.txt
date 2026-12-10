@@ -454,3 +454,33 @@ Required provider clarification before BTC historical approval:
 4. Explain treatment of exchange outages, stale/erroneous trades, outliers, corrections and missing intervals in aggregate daily OHLC.
 
 Source: Tiingo official Crypto API documentation, reviewed 2026-12-10. The public documentation supports aggregate multi-exchange OHLCV and selectable exchanges but does not settle the exact daily UTC boundary or default venue set. No additional API request or raw data retrieval was made in this documentation review.
+
+
+21. AUTHENTICATED BTC UTC-GAP DIAGNOSTIC — 2026-12-10
+-----------------------------------------------------
+User-launched GitHub Actions run:
+https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48566248244
+
+The isolated BTC-only workflow completed successfully. The 23 offline tests passed; the repository secret check passed; BTC/USD history retrieval completed; the Master-20 request was skipped as intended. The run queried 16 explicit, non-overlapping annual windows from 2011-01-01 through 2026-12-10. No raw bars/prices were printed or persisted and no artifact was uploaded.
+
+Metadata:
+- valid daily OHLC rows: 5,556
+- unique UTC dates: 5,556
+- first/last observed UTC dates: 2011-08-19 / 2026-12-10
+- expected calendar dates between observed endpoints: 5,593
+- missing calendar dates: 37, grouped into 23 ranges
+- duplicate date groups: 0
+- conflicting duplicate date groups: 0
+- freshness: pass
+- history_status: available_with_missing_utc_days
+- history_quality_pass: false
+
+Missing UTC-date ranges:
+2011-08-24; 2011-08-27–2011-08-30; 2011-09-01; 2011-09-04; 2011-09-06; 2011-09-10–2011-09-13; 2011-10-01–2011-10-03; 2011-10-16–2011-10-17; 2011-10-19–2011-10-20; 2011-10-23–2011-10-24; 2011-10-28; 2011-11-03–2011-11-04; 2011-11-08; 2011-11-24; 2011-11-28; 2011-12-05; 2011-12-10; 2011-12-18; 2011-12-31; 2012-12-31; 2013-12-31; 2014-12-31; 2015-01-07–2015-01-09.
+
+Interpretation:
+The endpoint is responsive and the series is fresh, but the returned date sequence fails the current strict 24/7 UTC-calendar completeness check. This is not evidence that the missing dates are necessarily provider omissions: before treating every missing calendar day as a defect, Tiingo must confirm the exact 1day resampling boundary, timezone/date-label semantics, venue aggregation/default exchange set, and whether early historical daily records are expected to be continuous for this product. Do not fill dates, interpolate OHLC, silently forward-fill, or relax the gate based on this run. Until the methodology is confirmed and the dates are independently reconciled, BTC remains ineligible under the strict history-quality gate.
+
+The workflow's top-level all_passed/coverage_passed refers to current reference-price coverage, not historical completeness. The historical status above governs BTC history quality. Tiingo remains a candidate, not approved. No RECON-20 backtest is authorized.
+
+Next: obtain authoritative provider confirmation for daily-bar boundary and historical venue aggregation; reconcile the 37 date gaps against an independently licensed BTC OHLC source with matching daily conventions; then determine whether any missing dates are genuine gaps or expected product/session semantics. Continue ETF calendar, corporate-action/split-adjustment, licensing and independent OHLC gates separately.
