@@ -516,3 +516,53 @@ Decision:
 3. Select a licensed independent venue source only after matching its venue and BTC/USD pair to Tiingo's actual exchange set; use UTC 00:00 boundaries for the comparison.
 4. Never fill, interpolate or forward-fill missing BTC OHLC for eligibility. Coin Metrics' documented forward-fill behavior is not a substitute for missing-trade evidence.
 5. No provider approval, no data ingestion, no strategy change and no RECON-20 backtest.
+
+
+## 20. TIINGO CRYPTO DOCUMENTATION — DAILY BOUNDARY AND EXCHANGE AGGREGATION STILL UNSPECIFIED — 2026-12-10
+---------------------------------------------------------------------------------------------------------------
+Official documentation reviewed: https://www.tiingo.com/documentation/crypto
+
+Confirmed from the current official Crypto Prices documentation:
+- Tiingo describes its crypto OHLCV as consolidated/aggregated from multiple cryptocurrency exchanges.
+- It states that clients can choose which exchanges are included when compiling aggregate OHLCV.
+- The response can include an `exchangeData` object when `includeRawExchangeData=true` is requested; this exposes underlying per-exchange data.
+- Each `priceData.date` is a datetime whose granularity depends on `resampleFreq`; the documentation example describes 5-minute increments for `5min`.
+
+Not established by the public documentation reviewed:
+- The default exchange set used when the `exchanges` parameter is omitted.
+- Whether the historical default exchange set is constant over time or changes as exchanges are added/removed.
+- The exact timezone/anchor and interval-closure convention for `resampleFreq=1day` (for example, UTC midnight-to-midnight versus another daily boundary).
+- Whether the historical BTC/USD aggregate is reconstructed using the same exchange membership and weighting/eligibility rules for every historical date.
+
+The current repository diagnostic requests `resampleFreq=1day` without specifying `exchanges` and without `includeRawExchangeData=true`. Its normalized UTC date labels therefore cannot independently establish the underlying daily interval boundary or historical venue composition.
+
+Implication: do not classify missing normalized dates as provider omissions, and do not certify calendar completeness, until Tiingo confirms the above semantics or a controlled comparison establishes them. A bounded raw-exchange diagnostic may be considered only after its response size, request quota and data-retention implications are understood; raw exchange prices must not be logged, committed or persisted.
+
+## 21. BTC/USD RUN 48566248244 — GAP DISTRIBUTION AND INTERPRETATION — 2026-12-10
+----------------------------------------------------------------------------------
+The user-authorized isolated BTC-only workflow completed successfully. The job logs report:
+- 5,556 valid daily OHLC rows and 5,556 unique UTC-normalized date labels.
+- Expected calendar dates between first and last observation: 5,593.
+- 37 absent date labels across 23 ranges; no duplicate date groups or conflicting duplicate groups.
+- First/last valid labels: 2011-08-19 / 2026-12-10; freshness passed; history quality failed.
+- No workflow artifact was uploaded; raw prices were not printed or persisted.
+
+The 23 missing ranges are:
+- 2011-08-24; 2011-08-27–2011-08-30; 2011-09-01; 2011-09-04; 2011-09-06; 2011-09-10–2011-09-13.
+- 2011-10-01–2011-10-03; 2011-10-16–2011-10-17; 2011-10-19–2011-10-20; 2011-10-23–2011-10-24; 2011-10-28.
+- 2011-11-03–2011-11-04; 2011-11-08; 2011-11-24; 2011-11-28; 2011-12-05; 2011-12-10; 2011-12-18; 2011-12-31.
+- 2012-12-31; 2013-12-31; 2014-12-31; 2015-01-07–2015-01-09.
+
+All observed missing labels are concentrated between 2011-08-24 and 2015-01-09; no missing labels were reported from 2015-01-10 through 2026-12-10. This concentration is a diagnostic clue, not proof of a cause. It is not consistent with a simple uniform one-day date-label shift across the whole series, but historical source membership, early feed availability, date normalization, or other provider-side rules remain unresolved.
+
+The current result therefore establishes a real gap in the normalized date labels returned by this query, not necessarily a missing market session in Tiingo's underlying BTC aggregate. Do not impute bars, forward-fill OHLC, or remove the failed dates from the expected calendar to make the check pass.
+
+Next controlled step:
+1. Obtain written/provider documentation for the default historical exchange set and the exact daily-bar timezone/anchor and interval closure.
+2. Determine whether historical venue membership and aggregation methodology are stable over the 2011–2026 span.
+3. Only then design a bounded, private check of selected missing dates and adjacent dates, comparing default aggregation with a fixed documented exchange set and/or underlying exchangeData metadata. Confirm request limits and retention rights before any raw exchange data is requested.
+4. Independently reconcile BTC OHLC on the same declared boundary against a separately licensed source.
+
+**[PENDIENTE: Tiingo daily-boundary/default-exchange clarification; stable historical venue methodology; bounded gap diagnosis; independent BTC OHLC reconciliation; licence/retention review. BTC remains quality-blocked; Tiingo remains unapproved; no backtest.]**
+
+No provider was approved. No raw OHLC, exchange-level prices, credentials, artifacts, or derived private metrics were stored. No dependency, strategy, universe, or Render configuration changed.
