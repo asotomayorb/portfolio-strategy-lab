@@ -1,3 +1,6 @@
+LEGACY PHASE 1 PROTOCOL ONLY — NOT THE CURRENT RESEARCH UNIVERSE (2026-12-10)
+The ticker list below belongs to the historical Phase 1 application-era protocol and is intentionally frozen as a record. It is not the current Master-20 coverage panel and must not be reused for RECON-20 or prospective backtests. Current prospective data scope is governed by docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt. Do not edit historical Phase 1 definitions to align them with Master-20.
+
 # Backtest Protocol — Phase 1
 
 ## Common rules
