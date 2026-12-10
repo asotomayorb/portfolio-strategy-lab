@@ -427,3 +427,30 @@ The successful BTC-only diagnostic is not a 20-instrument historical pass and do
 Files modified in this follow-up: this provider-screen record and `README.md` only. No code, dependencies, strategy, universe, credentials, raw market data, provider payloads, derived prices or Render configuration changed.
 
 **[PENDIENTE: validate BTC expected UTC daily-session gaps, day-boundary and exchange aggregation; complete independent OHLC reconciliation and licensing review; complete ETF calendar/corporate-action/adjustment gates. No provider approval or backtest.]**
+
+
+20. TIINGO CRYPTO METHODOLOGY REVIEW — 2026-12-10
+------------------------------------------------
+Official Tiingo Crypto API documentation reviewed:
+https://www.tiingo.com/documentation/crypto
+
+Documented by Tiingo:
+- The Crypto Prices endpoint returns OHLCV and a timestamp whose meaning depends on the requested resampleFreq. The documentation gives 5-minute increments as an example, but does not state the timezone or exact opening/closing boundary for 1day bars.
+- Tiingo says users can choose exchanges and that aggregate OHLCV is compiled on-the-fly. The public page does not establish which exchanges are selected by default when the exchanges parameter is omitted, nor the historical effective-dated exchange set used for the existing BTCUSD run.
+- The response can include exchangeData when includeRawExchangeData=true. This may help inspect constituent exchange data, but its availability, historical completeness and suitability for daily-bar reconstruction must be confirmed before relying on it.
+- Tiingo explicitly warns that crypto exchange feeds can be inconsistent, timestamps may be incorrect, and message ordering can be unreliable for top-of-book construction. This warning is specifically attached to the deprecated top-of-book endpoint; it is not direct proof that Crypto Prices OHLC is defective, but it reinforces the need for independent OHLC validation.
+- The documentation's Crypto Prices endpoint is distinct from the deprecated Crypto Top-of-Book endpoint. The current probe uses Crypto Prices, not Top-of-Book.
+
+Assessment:
+- Aggregate venue-based OHLC is documented, but the current probe's omitted exchanges parameter leaves the actual venue set unrecorded. Do not assume the default constituent venues or a stable historical venue set.
+- The exact 1day UTC boundary remains undocumented in the public page. UTC-normalizing the returned timestamp for date-gap checks is a diagnostic convention, not proof that the provider's candle labels or aggregation windows are UTC-aligned.
+- No provider claim was found that the 1day series represents a single exchange, a specific global market close, or a fixed set of venues.
+- Do not use the deprecated top-of-book endpoint for OHLC validation or as a workaround.
+
+Required provider clarification before BTC historical approval:
+1. State the exact timestamp convention and start/end boundary for resampleFreq=1day, including whether the timestamp labels candle open or close.
+2. State which exchanges are included when exchanges is omitted, whether that list changes historically, and whether historical OHLC is recalculated after exchange additions/removals.
+3. Confirm whether exchanges plus includeRawExchangeData can expose the full historical constituents needed to reconstruct or independently audit daily OHLC, and what retention/licensing restrictions apply.
+4. Explain treatment of exchange outages, stale/erroneous trades, outliers, corrections and missing intervals in aggregate daily OHLC.
+
+Source: Tiingo official Crypto API documentation, reviewed 2026-12-10. The public documentation supports aggregate multi-exchange OHLCV and selectable exchanges but does not settle the exact daily UTC boundary or default venue set. No additional API request or raw data retrieval was made in this documentation review.
