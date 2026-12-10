@@ -2,6 +2,15 @@ name: Tiingo market-data coverage
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: "Select full Master-20 or isolated BTC/USD diagnostic"
+        required: true
+        type: choice
+        options:
+          - master20
+          - btc_only
+        default: btc_only
   push:
     paths:
       - "scripts/validate_tiingo_coverage.py"
@@ -31,8 +40,15 @@ jobs:
             echo "::error::Repository secret TIINGO_API_KEY is not configured."
             exit 2
           fi
-      - name: Validate frozen cross-asset universe current-price coverage
-        if: github.event_name == 'workflow_dispatch'
+      - name: Validate isolated BTC/USD history
+        if: github.event_name == 'workflow_dispatch' && inputs.target == 'btc_only'
+        run: |
+          python scripts/validate_tiingo_coverage.py \
+            --symbol BTCUSD \
+            --start-date 2011-01-01 \
+            --include-history
+      - name: Validate frozen Master-20 coverage
+        if: github.event_name == 'workflow_dispatch' && inputs.target == 'master20'
         run: |
           python scripts/validate_tiingo_coverage.py \
             --symbol SPY --symbol IWM --symbol EFA --symbol VWO \
