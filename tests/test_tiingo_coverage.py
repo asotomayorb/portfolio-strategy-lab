@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import validate_tiingo_coverage as probe
-from validate_tiingo_coverage import _crypto_price_record, _first_record, _positive, _valid_ohlc_rows, _valid_ohlc_date_bounds, _year_windows, load_market_symbols
+from validate_tiingo_coverage import _crypto_price_record, _first_record, _positive, _valid_ohlc_rows, _valid_ohlc_date_bounds, _year_windows, _expected_daily_gaps, load_market_symbols
 
 
 def test_first_record_handles_list_and_dict():
@@ -292,3 +292,49 @@ def test_get_json_retries_rate_limit_and_honors_retry_after(monkeypatch):
     assert probe._get_json("/test", "token") == {"ok": True}
     assert calls["count"] == 2
     assert sleeps == [12.0]
+
+
+
+def test_expected_daily_gaps_reports_compact_ranges_and_complete_series():
+    result = _expected_daily_gaps([
+        "2024-01-01", "2024-01-02", "2024-01-05", "2024-01-08",
+    ])
+    assert result["expected_daily_dates"] == 8
+    assert result["missing_daily_dates"] == 4
+    assert result["missing_date_ranges"] == [
+        {"start": "2024-01-03", "end": "2024-01-04"},
+        {"start": "2024-01-06", "end": "2024-01-07"},
+    ]
+    assert result["daily_calendar_complete"] is False
+    assert _expected_daily_gaps(["2024-01-01", "2024-01-02"])["daily_calendar_complete"] is True
+    assert _expected_daily_gaps([])["daily_calendar_complete"] is False
+
+
+def test_crypto_history_reports_expected_calendar_coverage(monkeypatch):
+    requested = []
+
+    def fake_get_json(path, token):
+        requested.append(path)
+        if "resampleFreq=5min" in path:
+            return [{
+                "ticker": "btcusd", "baseCurrency": "btc", "quoteCurrency": "usd",
+                "priceData": {"close": 65000, "date": "2026-01-03T00:00:00Z"},
+            }]
+        bars = [
+            {"date": "2024-01-01T00:00:00Z", "open": 10, "high": 12, "low": 9, "close": 11},
+            {"date": "2024-01-03T00:00:00Z", "open": 11, "high": 13, "low": 10, "close": 12},
+        ]
+        return [{"ticker": "btcusd", "priceData": bars}]
+
+    monkeypatch.setattr(probe, "_get_json", fake_get_json)
+    monkeypatch.setattr(probe, "datetime", type("FixedDateTime", (probe.datetime,), {
+        "now": classmethod(lambda cls, tz=None: cls(2024, 1, 3, tzinfo=tz))
+    }))
+    result = probe.check_crypto("btcusd", "test-token", "2024-01-01", include_history=True)
+    assert result["valid_daily_ohlc_rows"] == 2
+    assert result["unique_daily_dates"] == 2
+    assert result["expected_daily_dates"] == 3
+    assert result["missing_daily_dates"] == 1
+    assert result["missing_date_ranges"] == [{"start": "2024-01-02", "end": "2024-01-02"}]
+    assert result["daily_calendar_complete"] is False
+    assert result["history_status"] == "available_with_missing_utc_days"
