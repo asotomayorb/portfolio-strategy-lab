@@ -365,3 +365,14 @@ Follow-up code correction:
 Next action: validate the updated offline tests in GitHub Actions, then manually dispatch the Tiingo workflow again to obtain the bounded BTC/USD date windows. If the latest daily bar still ends in 2020 or the chunks reveal missing/duplicate/conflicting dates, keep BTC ineligible and assess a separately licensed independent crypto source; do not fabricate or stitch synthetic history. After this, complete the full R1 metadata/calendar/split-adjustment and independent OHLC reconciliation for ETFs. Tiingo remains a candidate, not an approved source. No backtest is authorized.
 
 Files modified: scripts/validate_tiingo_coverage.py, tests/test_tiingo_coverage.py, this provider-screen record, and README.md. No raw data, credentials, provider payloads, derived private outputs, dependencies, strategy definitions, universe, or Render configuration were changed.
+
+
+## 16. Tiingo authenticated run 48355257851 — provider rate-limit failure — 2026-12-10
+
+The authenticated workflow checked out commit `cd18669b65929f1ff471b15d840cf8f76b41b4ad`. Offline tests passed (19/19), and the Actions secret check passed. The live probe then failed with HTTP 429 Too Many Requests: only the first five ETF quote/history pairs completed; subsequent ETF requests and BTC/USD were rate-limited. The workflow reported 5/20 current-price coverage checks passing. This is an API throttling/execution failure, not evidence that the remaining symbols lack coverage, and it does not validate the new annual BTC history query. No artifact was uploaded.
+
+The request pacing was previously six seconds (up to ten calls/minute), with no retry handling. Increased the minimum interval to twelve seconds and added bounded retries for HTTP 429 and transient 5xx responses, honoring a numeric Retry-After header where supplied and otherwise applying exponential wait intervals. Added an offline retry regression test. The next authenticated run must establish whether the more conservative pacing completes the panel; do not infer coverage for symbols not reached, approve Tiingo, or start a backtest from this failed run.
+
+Files modified: `scripts/validate_tiingo_coverage.py`, `tests/test_tiingo_coverage.py`, `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, and `README.md`. No credentials, raw bars, provider payloads, or derived price data were stored. No dependency, strategy, universe, or Render configuration changed.
+
+**[PENDIENTE: run the updated offline tests and repeat the authenticated Tiingo coverage probe with conservative pacing/retries; then validate ticker-level history, calendar completeness, corporate actions, licensing and independent reconciliation. No backtest.]**
