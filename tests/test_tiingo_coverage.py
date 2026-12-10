@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import validate_tiingo_coverage as probe
-from validate_tiingo_coverage import _crypto_price_record, _first_record, _positive, _valid_ohlc_rows, _valid_ohlc_date_bounds, _year_windows, _expected_daily_gaps, load_market_symbols
+from validate_tiingo_coverage import _crypto_price_record, _first_record, _positive, _valid_ohlc_rows, _valid_ohlc_date_bounds, _year_windows, _expected_daily_gaps, _btc_history_status, load_market_symbols
 
 
 def test_first_record_handles_list_and_dict():
@@ -338,3 +338,13 @@ def test_crypto_history_reports_expected_calendar_coverage(monkeypatch):
     assert result["missing_date_ranges"] == [{"start": "2024-01-02", "end": "2024-01-02"}]
     assert result["daily_calendar_complete"] is False
     assert result["history_status"] == "available_with_missing_utc_days"
+
+
+def test_btc_history_quality_requires_complete_unique_fresh_dates():
+    complete = ["2024-01-01", "2024-01-02", "2024-01-03"]
+    assert _btc_history_status(complete, 0, 0, True) == ("available", True)
+    assert _btc_history_status(complete, 1, 0, True) == ("available_with_duplicate_dates", False)
+    assert _btc_history_status(complete, 1, 1, True) == ("available_with_duplicate_dates", False)
+    assert _btc_history_status(["2024-01-01", "2024-01-03"], 0, 0, True) == ("available_with_missing_utc_days", False)
+    assert _btc_history_status(complete, 0, 0, False) == ("available_but_stale", False)
+    assert _btc_history_status([], 0, 0, False) == ("no_history_in_requested_window", False)
