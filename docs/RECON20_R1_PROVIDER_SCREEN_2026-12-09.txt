@@ -733,3 +733,42 @@ DECISION:
 3. Do not lower the history window, drop instruments, or substitute adjusted-close-only data to make a free tier appear adequate. Such changes require a separate research-design decision.
 4. Continue only non-market-data work: offline validators, schemas, provider terms screening, and reproducibility design. A source may be promoted only if it meets the complete $0-and-rights test without a paid dependency.
 5. The cost rule supersedes earlier wording that described CoinAPI as a leading technical candidate: it is now excluded from the active shortlist because it is not 100% free.
+
+
+29. TWELVE DATA BASIC REASSESSMENT — USEFUL FOR RESEARCH, NOT APPROVED FOR DATA INGESTION — 2026-12-10
+------------------------------------------------------------------------------------------------------
+Scope: public-document research only. The current RECON-20 stage is research-only (provider eligibility, coverage, methodology and data-quality investigation). This section does not authorize strategy backtesting, portfolio performance testing, investment conclusions, account creation or API retrieval.
+
+Cost and quota:
+- Current individual pricing page lists Basic at USD 0/month, 8 API credits/minute and 800 credits/day. It is a genuine free tier, not a temporary trial or a credit card-funded promotion.
+- The time_series endpoint costs 1 credit per symbol; batch requests support multiple symbols. The full 19-ETF + BTC/USD panel is therefore plausible within the daily quota for a bounded metadata/coverage pass, subject to actual endpoint weights and pagination. Do not assume every request is 1 credit without checking response headers.
+- The plan lists 3 markets. Current plan feature matrix lists ETF market data and cryptocurrency market data as available on Basic; ETF reference data is not included. Symbol search/metadata availability may therefore be narrower than the advertised data coverage.
+- Official sources: https://twelvedata.com/pricing ; https://twelvedata.com/docs/introduction/libraries ; https://twelvedata.com/docs/advanced/batch-requests
+
+Potential technical utility:
+- Official historical-data guidance says daily/weekly/monthly history is available from the first trading date for most symbols; each response is capped at 5,000 data points. /earliest_timestamp can establish symbol-specific bounds. The crypto page specifically advertises historical prices for major pairs on Basic; the crypto exchange page lists BTC/USD as a trial symbol and UTC as its timezone.
+- Twelve Data's ETF page says historical ETF data is available; the US EOD support page says historical/EOD covers all US exchanges, aggregates 100% of US volume and is available on Basic. This could provide a useful independent US ETF history and daily OHLC source.
+- Daily/weekly/monthly OHLC is documented as split-adjusted. The Basic plan's feature matrix does not include the Dividends or Splits endpoints (those start at Grow). Thus split-adjusted bars may be available, but event-level split verification and dividend-adjusted total-return data are not established under Basic.
+- Official sources: https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices ; https://twelvedata.com/etf ; https://support.twelvedata.com/en/articles/9935903-us-stock-market-data ; https://twelvedata.com/cryptocurrency ; https://twelvedata.com/exchanges/DIGITAL_CURRENCY?group=core ; https://support.twelvedata.com/en/articles/5179064-are-the-prices-adjusted ; https://twelvedata.com/pricing
+
+Licence/retention gates:
+- The individual pricing page describes Basic as personal/internal use and says data stays with the customer; Basic is not licensed for commercial use. The current Terms define Internal Use as solely the customer's internal business purposes.
+- The Terms permit access, processing and storage for Internal Use and creation of Derived Data that cannot be reverse-engineered to recreate the source. However, retention is only for the duration permitted by the subscription and subject to third-party restrictions; on termination/expiration all data must be deleted within 30 days.
+- This is not yet sufficient to conclude that an individual can retain raw daily OHLC locally for the entire life of a free Basic account, preserve a reproducible private research dataset, or retain metadata/derived results after termination. Obtain written clarification. Do not publish raw bars or reconstructable derivatives in this public repository.
+- Official sources: https://twelvedata.com/pricing ; https://twelvedata.com/terms (Terms last updated 2026-11-28; relevant sections 1, 2 and 16) ; https://support.twelvedata.com/en/articles/5332349-commercial-and-personal-usage
+
+Quality risks:
+- The prior authenticated Twelve Data EEM diagnostic found 1,615 excess duplicate rows, including 604 duplicate-date groups with conflicting OHLC. EEM is now quarantined/replaced by VWO in the frozen universe; do not deduplicate, select a row, or use EEM for reconciliation. This issue is a material provider-quality warning but does not prove all other symbols are defective.
+- Twelve Data says daily values align with official EOD values but acknowledges discrepancies across providers due to differing sources, aggregation and adjustment conventions. This is a vendor methodology claim, not independent validation.
+- Required tests if rights clear: exact symbol/venue identity; /earliest_timestamp per instrument; full response pagination and 5,000-row boundary; duplicate and conflicting-date groups; missing expected sessions using each instrument's native exchange calendar; split-adjustment convention; BTC/USD exact pair and UTC day boundary; stable re-query/correction behavior; source lineage and licence restrictions. Keep raw OHLC out of Actions logs and public GitHub.
+- Official sources: https://support.twelvedata.com/en/articles/5183240-problems-with-data ; https://support.twelvedata.com/en/articles/6374888-why-close-and-ohlc-prices-can-differ
+
+Decision:
+1. Reinstate Twelve Data Basic as a CONDITIONAL RESEARCH-ONLY CANDIDATE under the hard $0 rule. Do not classify it as approved or a primary source.
+2. It demonstrates plausible utility for coverage, daily OHLC, first-date and data-quality research across US ETFs and BTC/USD, and its stated quota is ample for a bounded panel review.
+3. Before any new API request, obtain written answers on: (a) individual natural-person eligibility for private non-commercial quantitative research; (b) persistent local retention of Basic historical OHLC while the free account remains active; (c) retention of licensed metadata and non-reconstructable research outputs; (d) deletion duties after Basic account closure; (e) whether all 19 exact ETF tickers and BTC/USD are available on Basic without paid add-ons; (f) whether split-adjusted OHLC is included in Basic for each ETF and whether the adjustment methodology/revisions are documented; (g) exact BTC/USD venue aggregation and UTC daily boundary; (h) any third-party source restrictions.
+4. If written answers clear those gates, perform a bounded non-EEM metadata/quality diagnostic only. Do not publish raw data. No strategy backtest or investment-performance analysis is within the current phase.
+5. If any required symbol, data feature, retention right or licence requires payment, exclude that component/provider rather than upgrading. No free-trial-to-paid transition, card, add-on or subscription.
+6. The prior EEM defect remains a hard quarantine for EEM, not a blanket rejection of all Twelve Data instruments.
+
+No Twelve Data API call, account creation, API key, payment method, data download, code/dependency change, workflow dispatch, backtest or Render change was made in this reassessment.
