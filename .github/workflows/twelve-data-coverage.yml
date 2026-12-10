@@ -6,8 +6,6 @@ on:
       - "scripts/validate_twelve_data_coverage.py"
       - "tests/test_twelve_data_coverage.py"
       - ".github/workflows/twelve-data-coverage.yml"
-      - "docs/FREE_PROVIDER_STRATEGY_2026-12-09.txt"
-      - "README.md"
   workflow_dispatch:
 
 jobs:

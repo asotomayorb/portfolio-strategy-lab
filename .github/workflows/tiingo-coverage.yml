@@ -15,8 +15,6 @@ on:
     paths:
       - "scripts/validate_tiingo_coverage.py"
       - "tests/test_tiingo_coverage.py"
-      - "docs/MARKET_DATA_PROVIDER_EVALUATION_2026-11-09.txt"
-      - "README.md"
       - ".github/workflows/tiingo-coverage.yml"
 
 jobs:
