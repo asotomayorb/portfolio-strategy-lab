@@ -652,3 +652,34 @@ UPDATED PROVIDER DECISION:
 3. Coin Metrics Pro: NOT APPROVED for AI-assisted data workflow due explicit AI System restriction; potentially usable only in a separate non-AI workflow with eligible customer/order terms.
 4. Coin Metrics Community: UNVERIFIED FALLBACK; verify exact market data coverage, non-commercial licence and retention conditions.
 5. No provider is approved; BTC remains blocked; no backtest or ingestion is authorized.
+
+
+27. CONDITIONAL BTC GAP-RECONCILIATION TEST DESIGN — NO DATA REQUEST AUTHORIZED — 2026-12-10
+------------------------------------------------------------------------------------------------
+Pre-registered design only; it does not authorize account creation, API calls, data retrieval, storage, reconciliation or backtesting. Execute only after written confirmation of licence, individual-use eligibility, retention/derived-output rights, AI/data-handling conditions and endpoint semantics.
+
+Preconditions:
+1. Tiingo confirms its exact 1DAY UTC boundary, timestamp label, default exchange set and effective-dated BTC/USD venue membership.
+2. Tiingo confirms in writing whether independent data may be used to validate Tiingo's own series, including permitted operations and retained outputs. If not, no Tiingo-vs-independent comparison.
+3. CoinAPI confirms individual personal-research eligibility, persistent storage and derived-output rights, underlying venue data rights, AI-assisted handling, exact 1DAY semantics and nearest-bar behavior.
+4. Only venues documented as constituents of Tiingo's aggregate for each historical interval may be used for like-for-like gap diagnosis.
+
+Bounded sample:
+- The 37 absent UTC date labels, with immediately preceding/following dates.
+- A small pre-registered control sample of present dates across 2011–2015 and later history.
+- No full-history OHLCV download. No raw trades unless a separately approved trade-level check is essential.
+- Estimate credits, cost and response size in advance; require a hard spend cap and disable automatic recharge.
+
+Controls:
+- Request one venue-specific BTC/USD symbol and exact UTC interval at a time.
+- Treat a row as an exact daily bar only if returned period start AND end exactly match the requested interval. A nearest bar for the same UTC date is not evidence of trades in the requested interval.
+- Distinguish exact interval with trades, exact interval with no trades, outside venue history, unknown venue coverage, nearest-bar fallback and provider/API error.
+- Do not treat zero-volume forward-filled candles as observed trades. Do not impute, interpolate, forward-fill or alter Tiingo dates.
+- Do not compare venue-specific CoinAPI OHLC directly with Tiingo's multi-venue aggregate unless identical aggregation methodology is documented and separately approved.
+- A Tiingo missing date is only a *potential feed gap* if an exchange documented as included in Tiingo's aggregate on that historical date has an exact-interval independent record showing trades, with aligned daily boundaries. Otherwise classify it as unresolved.
+- Even complete date-presence reconciliation does not certify OHLC/volume correctness or venue-weighting methodology.
+
+Outputs and stop rules:
+- Retain only expressly licensed metadata (symbol, requested/returned interval boundaries, row/trade-presence status, request status and provenance). Do not retain raw OHLC/trade prices unless specifically licensed and essential.
+- Never commit restricted data or derived outputs to the public repository or Actions logs. Use a separately approved private store if retention is permitted.
+- Any ambiguous licence, individual-use scope, venue rights, spend limit, interval semantics, or AI isolation means STOP. No backtest until every gate clears.
