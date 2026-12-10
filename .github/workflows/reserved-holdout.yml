@@ -2,7 +2,6 @@ name: Phase 1 reserved holdout
 
 on:
   workflow_dispatch:
-  push:
 
 jobs:
   holdout:

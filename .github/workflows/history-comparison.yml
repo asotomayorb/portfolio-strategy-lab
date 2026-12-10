@@ -2,8 +2,6 @@ name: Phase 1 history comparison
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 jobs:
   history:

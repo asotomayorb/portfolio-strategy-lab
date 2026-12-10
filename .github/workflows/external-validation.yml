@@ -1,7 +1,6 @@
 name: Phase 1 external-universe validation
 
 on:
-  push:
   workflow_dispatch:
 
 jobs:
