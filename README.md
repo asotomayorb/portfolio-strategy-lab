@@ -681,3 +681,16 @@ Inspected user-supplied Actions run [48355257851](https://github.com/asotomayorb
 The prior six-second pacing allowed up to ten requests/minute and had no retry handling. Updated the probe to use twelve-second minimum spacing and bounded retries for 429/5xx responses, honoring numeric Retry-After when present and otherwise applying increasing wait intervals. The retry delay itself satisfies the spacing rule, avoiding a redundant second wait. Added an offline regression test. These changes require a new Actions run before any coverage conclusion.
 
 Files modified: `scripts/validate_tiingo_coverage.py`, `tests/test_tiingo_coverage.py`, `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt`, and `README.md`. No raw market data, credentials, provider approval, backtest, dependency, strategy/universe or Render configuration change occurred. **[PENDIENTE: validate the rate-limit retry changes in Actions and complete R1 integrity/licensing gates; no backtest.]**
+
+
+## RECON-20 R1 — Tiingo ETF history coverage validated preliminarily; BTC history remains blocked — 2026-12-10
+
+Inspected authenticated Actions run [48471441302](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48471441302), executed on commit `e7b9c687abf907c639fde0b8f1a6f75cf43194ee`. The workflow completed; all 20 offline tests passed; the Actions secret check passed; and all 20 Master-20 instruments passed current reference-price endpoint/timestamp checks.
+
+All 19 ETFs returned valid daily OHLC rows from their observed inception dates through 2026-12-09. Most start 2007-01-03; HYG starts 2007-04-11, EMB 2007-12-19 and BIL 2007-05-30. This is preliminary coverage evidence, not yet validation of complete exchange calendars, duplicate integrity, corporate actions/split-adjusted OHLC, independent reconciliation or licensing.
+
+BTC/USD current reference-price metadata passed, but its daily-history query failed with HTTP 429 Too Many Requests. The workflow's 20/20 and `all_passed: true` metrics apply to current reference-price coverage, not historical eligibility. No artifact was uploaded and BTC historical bounds/counts remain unknown.
+
+The conservative pacing/retry change has therefore enabled the full ETF panel and current quotes, but not BTC history. Next isolate BTC/USD history in a targeted diagnostic rather than repeating all ETF calls; use explicit bounded date windows, provider-compliant pacing and per-window metadata. If 429 persists, investigate crypto endpoint limits/entitlement and assess a separately licensed crypto source. Tiingo remains a candidate, not an approved provider; BTC history remains ineligible; no backtest is authorized.
+
+Files modified: `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt` and `README.md`. No raw market data, credentials, derived prices, code, dependencies, strategy/universe or Render configuration changed. **[PENDIENTE: isolate and validate BTC/USD daily history; complete ETF calendar, corporate-action, adjustment, licensing and independent reconciliation gates; no backtest.]**
