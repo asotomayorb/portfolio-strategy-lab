@@ -39,7 +39,7 @@ Phase 1 and Phase 1B remain closed and frozen. Phase 2 historical work and exten
 AUTOMATION SAFETY
 - Generic CI runs unit tests only; it must not launch historical Phase 1/2 robustness/backtest scripts on every push.
 - Historical Phase 1/2 research workflows are manual-dispatch only. A manual run requires separate explicit authorization and must not be triggered by documentation changes.
-- Tiingo push runs are offline tests only; Tiingo Starter is excluded for persistent storage and paid tiers are excluded. Any future Twelve Data diagnostic must be separately authorized, bounded, metadata-only in logs, and never triggered by a push.
+- Tiingo push runs are offline tests only; Tiingo Starter is excluded for persistent storage and paid tiers are excluded. Any future Twelve Data diagnostic must be separately authorized, bounded, metadata-only in logs, and never triggered by a push. Market History and StashGamma must not be queried until their candidate-specific coverage/licence gates clear; any future Market History key must have a strict free-only monthly cap and must never follow a 402/payment path.
 - Twelve Data remains conditional for research only and must not perform authenticated queries on documentation pushes. EODHD is excluded as a complete source under the $0/history rule.
 - Do not re-enable broad push triggers on frozen historical workflows.
 
