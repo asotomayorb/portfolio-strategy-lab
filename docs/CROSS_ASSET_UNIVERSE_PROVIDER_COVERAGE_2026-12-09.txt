@@ -1,3 +1,6 @@
+HISTORICAL COVERAGE SNAPSHOT — SUPERSEDED UNIVERSE/PROVIDER STATUS (2026-12-10)
+This report records earlier EEM-based universe checks and pre-current Tiingo diagnostics. It is not the active Master-20 register or current provider status. EEM was replaced by VWO; use docs/MASTER20_RECONSTRUCTION_ARCHITECTURE_2026-12-09.txt and docs/RECON20_R1_DATA_COVERAGE_PROTOCOL_2026-12-09.txt for the frozen current register, and docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt for current provider decisions. Do not reuse the old 20-symbol results as current eligibility evidence.
+
 CROSS-ASSET UNIVERSE — PROVIDER COVERAGE GATE
 ================================================
 Date: 2026-12-09
