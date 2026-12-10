@@ -703,3 +703,14 @@ Added a manual Actions target selector to `.github/workflows/tiingo-coverage.yml
 The isolated authenticated run has not been launched because this GitHub connection does not expose workflow_dispatch. Next: open [Tiingo market-data coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/tiingo-coverage.yml), select **Run workflow**, keep target `btc_only`, and inspect the resulting BTC history status and metadata. Do not treat current quote success as historical eligibility. If 429 persists, stop repeated requests and verify crypto endpoint quota/entitlement before considering another licensed source.
 
 **[PENDIENTE: run and inspect the isolated BTC/USD history diagnostic; then complete ETF calendar, corporate-action, adjustment, licensing and independent reconciliation gates. No provider approval or backtest.]**
+
+
+## RECON-20 R1 — BTC/USD historical endpoint passes preliminary coverage — 2026-12-10
+
+Inspected authenticated Tiingo run [48532756540](https://github.com/asotomayorb/portfolio-strategy-lab/actions/runs/48532756540). It completed successfully on commit `125c7c0f17aac58e6f4d2011ff43b48f575944bb`; all 20 offline tests passed, the Actions secret check passed, and the isolated BTC/USD history step passed. The Master-20 step was correctly skipped.
+
+BTC/USD history metadata: 5,556 valid daily OHLC rows across 5,556 unique dates, first date 2011-08-19, last date 2026-12-10, 16 annual windows, zero duplicate date groups, zero conflicting duplicate groups, and freshness pass. Pair metadata and current reference timestamp also passed. No raw prices were emitted or persisted and no artifact was uploaded. This resolves the prior BTC HTTP 429 blocker and confirms preliminary historical endpoint coverage; it is not yet proof of every expected daily session or full R1 data quality.
+
+Remaining checks: quantify missing expected UTC daily dates; confirm the daily bar boundary and exchange aggregation methodology; independently reconcile BTC OHLC; verify licensing/retention terms; and complete ETF calendar, corporate-action and split-adjustment validation. BTC's first observed history date is 2011-08-19, not 2007; evaluate it against the actual BTC series inception. Tiingo remains a candidate, not an approved provider. **No backtest is authorized.**
+
+Provider-screen documentation updated in commit `fc220535e0d193f08a7b1c27d4ffc7d14bbf17e0`. **[PENDIENTE: validate BTC expected daily-session gaps, UTC boundary, aggregation, independent OHLC reconciliation and licensing; complete ETF quality gates. No provider approval or backtest.]**
