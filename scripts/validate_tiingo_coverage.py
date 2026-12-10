@@ -193,6 +193,35 @@ def _expected_daily_gaps(dates: list[str]) -> dict[str, Any]:
     }
 
 
+def _btc_history_status(
+    unique_dates: list[str],
+    duplicate_groups: int,
+    conflicting_duplicate_groups: int,
+    freshness_pass: bool,
+) -> tuple[str, bool]:
+    """Classify historical coverage separately from current-quote coverage."""
+    if not unique_dates:
+        return "no_history_in_requested_window", False
+    calendar_complete = _expected_daily_gaps(unique_dates)["daily_calendar_complete"]
+    if not calendar_complete and duplicate_groups:
+        status = "available_with_calendar_gaps_and_duplicates"
+    elif not calendar_complete:
+        status = "available_with_missing_utc_days"
+    elif duplicate_groups:
+        status = "available_with_duplicate_dates"
+    elif not freshness_pass:
+        status = "available_but_stale"
+    else:
+        status = "available"
+    quality_pass = (
+        calendar_complete
+        and duplicate_groups == 0
+        and conflicting_duplicate_groups == 0
+        and freshness_pass
+    )
+    return status, quality_pass
+
+
 def _year_windows(start_date: str, end_date: str) -> list[tuple[str, str]]:
     """Partition long daily requests into non-overlapping calendar-year windows."""
     start = date.fromisoformat(start_date)
@@ -341,11 +370,14 @@ def check_crypto(pair: str, token: str, start_date: str, include_history: bool =
             result["history_freshness_pass"] = bool(last_date and last_date >= freshness_cutoff)
             calendar_check = _expected_daily_gaps(unique_dates)
             result.update(calendar_check)
-            result["history_status"] = (
-                "available" if unique_dates and calendar_check["daily_calendar_complete"]
-                else "available_with_missing_utc_days" if unique_dates
-                else "no_history_in_requested_window"
+            history_status, history_quality_pass = _btc_history_status(
+                unique_dates,
+                len(duplicate_dates),
+                len(conflicting_dates),
+                result["history_freshness_pass"],
             )
+            result["history_status"] = history_status
+            result["history_quality_pass"] = history_quality_pass
         except Exception as exc:
             result["valid_daily_ohlc_rows"] = 0
             result["history_status"] = "unavailable"
