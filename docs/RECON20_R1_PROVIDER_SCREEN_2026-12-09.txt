@@ -484,3 +484,35 @@ The endpoint is responsive and the series is fresh, but the returned date sequen
 The workflow's top-level all_passed/coverage_passed refers to current reference-price coverage, not historical completeness. The historical status above governs BTC history quality. Tiingo remains a candidate, not approved. No RECON-20 backtest is authorized.
 
 Next: obtain authoritative provider confirmation for daily-bar boundary and historical venue aggregation; reconcile the 37 date gaps against an independently licensed BTC OHLC source with matching daily conventions; then determine whether any missing dates are genuine gaps or expected product/session semantics. Continue ETF calendar, corporate-action/split-adjustment, licensing and independent OHLC gates separately.
+
+
+22. INDEPENDENT BTC RECONCILIATION SOURCES AND AUTOMATION CONTROLS — 2026-12-10
+--------------------------------------------------------------------------------
+BTC gap interpretation remains OPEN. The 37 absent UTC dates are not yet classified as missing trades, provider omissions, resampling/date-label effects or ingestion defects.
+
+Tiingo:
+- Official Crypto Prices docs state that aggregate OHLCV is compiled on-the-fly and users can select exchanges. The documented response exposes per-exchange underlying data only when includeRawExchangeData=true.
+- The docs describe priceData.date as dependent on resampleFreq, but do not state the exact 1day UTC boundary or the default/effective exchange set when exchanges is omitted.
+- Required vendor answers: (1) exact 1day interval start/end and timestamp label/timezone; (2) default exchange set when exchanges is omitted, including historical membership by date; (3) whether the same venue set is used consistently across history; (4) whether exchangeData is available for historical 1day bars, its schema and completeness; (5) treatment of intervals with zero trades and missing venue feeds; (6) API plan/retention and research/backtest storage rights.
+- Official reference: https://www.tiingo.com/documentation/crypto
+- No inference from the deprecated Top-of-Book warning is applied to Crypto Prices.
+
+CoinAPI — independent venue-specific candidate, NOT APPROVED:
+- Official FAQ says crypto OHLCV/trades are exchange-specific, not cross-exchange aggregated. It documents UTC processing and says 1DAY starts/ends at UTC midnight.
+- It also says OHLCV bars are standardized from trade streams/reception timestamps and no OHLCV row is generated for a period with no trades; include_empty_items can expose empty periods. Coverage start/end is discoverable per symbol/venue through metadata.
+- This makes CoinAPI potentially useful as an independent per-venue reconciliation reference once Tiingo's venue set is known. It is not a like-for-like consolidated composite by default; do not compare a single exchange directly with Tiingo's multi-venue composite and call it an exact match.
+- Cost, historical BTCUSD venue coverage (especially 2011-2015), plan access, retention, redistribution and research/backtest rights remain unverified. No account, API key, paid plan or request is authorized.
+- Official references: https://www.coinapi.io/products/market-data-api/faq and https://docs.coinapi.io/
+
+Coin Metrics — secondary research candidate, NOT APPROVED:
+- Official docs say market candles are calculated from trades for individual exchange markets and support 1d candles; BTC candle history begins July 2010 and some early venue histories include Bitstamp, TheRockTrading, Bitfinex and Kraken.
+- Important limitation: Coin Metrics explicitly constructs gapless candles by forward-filling the previous close with zero volume when there are no trades. Its candle output therefore cannot independently prove that every calendar date had trades or that an upstream feed had no gaps. Any reconciliation must inspect trade counts/volume and the exact market coverage, not infer completeness from candle row presence.
+- Cost, API plan, historical availability by market, licensing/retention and research/backtest rights remain unverified. No account, API key, paid plan or request is authorized.
+- Official references: https://docs.coinmetrics.io/market-data/market-candles and https://docs.coinmetrics.io/market-data/market-data-faqs
+
+Decision:
+1. Obtain Tiingo's written methodology answers first.
+2. If Tiingo exposes exchangeData for historical bars, summarize per-venue date presence without printing or persisting prices.
+3. Select a licensed independent venue source only after matching its venue and BTC/USD pair to Tiingo's actual exchange set; use UTC 00:00 boundaries for the comparison.
+4. Never fill, interpolate or forward-fill missing BTC OHLC for eligibility. Coin Metrics' documented forward-fill behavior is not a substitute for missing-trade evidence.
+5. No provider approval, no data ingestion, no strategy change and no RECON-20 backtest.
