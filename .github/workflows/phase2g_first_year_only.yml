@@ -1,14 +1,6 @@
 name: Phase 2G First-Year Contributions
 
 on:
-  push:
-    paths:
-      - "scripts/run_phase2g_first_year_only.py"
-      - "docs/PHASE2G_FIRST_YEAR_ONLY_PROTOCOL.txt"
-      - ".github/workflows/phase2g_first_year_only.yml"
-      - "src/**"
-      - "tickers/**"
-      - "portfolio_allocation.csv"
   workflow_dispatch:
 
 jobs:

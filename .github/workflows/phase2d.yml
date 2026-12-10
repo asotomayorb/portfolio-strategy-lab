@@ -2,14 +2,6 @@ name: Phase 2D cash floor sensitivity
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/run_phase2d.py"
-      - "scripts/run_phase2a.py"
-      - "src/data_loader.py"
-      - "tickers/**"
-      - "portfolio_allocation.csv"
-      - "docs/PHASE2D_PROTOCOL.txt"
 
 jobs:
   phase2d:

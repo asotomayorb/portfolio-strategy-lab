@@ -1,15 +1,7 @@
 name: Phase 2F hybrid rebalancing sensitivity
 
 on:
-  push:
-    paths:
-      - "scripts/run_phase2f_rebalance.py"
-      - "src/data_loader.py"
-      - "portfolio_allocation.csv"
-      - "tickers/**"
-      - ".github/workflows/phase2f_rebalance.yml"
   workflow_dispatch:
-  pull_request:
 
 jobs:
   phase2f:
