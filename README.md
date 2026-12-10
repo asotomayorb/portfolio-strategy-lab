@@ -694,3 +694,12 @@ BTC/USD current reference-price metadata passed, but its daily-history query fai
 The conservative pacing/retry change has therefore enabled the full ETF panel and current quotes, but not BTC history. Next isolate BTC/USD history in a targeted diagnostic rather than repeating all ETF calls; use explicit bounded date windows, provider-compliant pacing and per-window metadata. If 429 persists, investigate crypto endpoint limits/entitlement and assess a separately licensed crypto source. Tiingo remains a candidate, not an approved provider; BTC history remains ineligible; no backtest is authorized.
 
 Files modified: `docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt` and `README.md`. No raw market data, credentials, derived prices, code, dependencies, strategy/universe or Render configuration changed. **[PENDIENTE: isolate and validate BTC/USD daily history; complete ETF calendar, corporate-action, adjustment, licensing and independent reconciliation gates; no backtest.]**
+
+
+## RECON-20 R1 — isolated BTC/USD diagnostic prepared — 2026-12-10
+
+Added a manual Actions target selector to `.github/workflows/tiingo-coverage.yml`. The default `btc_only` path requests only BTC/USD daily history from 2011-01-01 and avoids repeating the 19 ETF requests; `master20` retains the full-panel diagnostic. Push-triggered executions remain offline-tests-only. The workflow and provider-screen documentation were updated (workflow commit `d7882701ef84afa369a9f7b8a033c5981bf74d9e`; provider-screen commit `38d4818c53316143ca5bbe63be68d525e53cb48e`).
+
+The isolated authenticated run has not been launched because this GitHub connection does not expose workflow_dispatch. Next: open [Tiingo market-data coverage](https://github.com/asotomayorb/portfolio-strategy-lab/actions/workflows/tiingo-coverage.yml), select **Run workflow**, keep target `btc_only`, and inspect the resulting BTC history status and metadata. Do not treat current quote success as historical eligibility. If 429 persists, stop repeated requests and verify crypto endpoint quota/entitlement before considering another licensed source.
+
+**[PENDIENTE: run and inspect the isolated BTC/USD history diagnostic; then complete ETF calendar, corporate-action, adjustment, licensing and independent reconciliation gates. No provider approval or backtest.]**
