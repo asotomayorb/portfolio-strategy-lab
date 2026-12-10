@@ -1,3 +1,6 @@
+SUPERSEDED DECISION DRAFT — DO NOT EXECUTE AS CURRENT PROVIDER GUIDANCE (2026-12-10)
+This was a dated no-payment shortlist draft. Its preliminary Twelve Data-first recommendation is superseded by later authenticated conflict findings and the current provider screen. Twelve Data remains NOT APPROVED; EEM remains quarantined. Tiingo remains a candidate only, not approved. Current authority: docs/RECON20_R1_PROVIDER_SCREEN_2026-12-09.txt plus the latest RECON-20 status in README.md. Retain this file as decision history; do not launch its suggested retrieval steps without a fresh explicit authorization.
+
 FREE / NO-PAYMENT MARKET-DATA ROUTE — 2026-12-09
 =================================================
 
